@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Редактор портфолио · Алёна Ильченко</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="editor.css">
+<script src="editor.js" defer></script></head>
+<body>
+<main>
+<div class="topline"><a href="../" target="_blank" rel="noopener">Портфолио ↗</a><button id="publish">Как опубликовать</button></div>
+<h1>Редактор проектов</h1>
+<p>Изменения видны только вам до публикации через GitHub. Не загружайте личные данные заказчиков.</p>
+<div class="select"><select id="projects" aria-label="Выберите проект"></select><button id="add">+ Новый проект</button></div>
+<form id="edit" hidden>
+<details><summary>Профиль дизайнера</summary>
+<div class="pair"><label>Имя<input required id="name" maxlength="50"></label>
+<label>Telegram без @<input id="telegram" required pattern="[A-Za-z0-9_]{5,32}" maxlength="32"></label></div>
+<label>О дизайнере<textarea required id="about" rows="4"></textarea></label>
+</details>
+<fieldset><legend>01 &nbsp; О проекте</legend>
+<div class="pair">
+<label>Название<input required id="title" maxlength="58"></label>
+<label>Тип объекта<input required id="type" list="types" placeholder="Выберите или напишите свой"></label>
+<datalist id="types"><option>Квартира</option><option>Дом</option><option>Коммерческий интерьер</option><option>Творческий проект</option></datalist>
+<label>Город<input id="city"></label>
+<label>Площадь, м²<input id="area" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?"></label>
+<label>Жилой комплекс или объект<input id="place"></label>
+<label>Год<input id="year" inputmode="numeric" pattern="[0-9]{4}"></label>
+<label>Формат<input id="status" list="statuses"><datalist id="statuses"><option>Дизайн-концепция</option><option>Реализованный проект</option><option>Визуализация</option></datalist></label>
+<label>3D-прогулка, если есть<input id="tour" type="url" pattern="https://.+" placeholder="https://…"></label>
+</div>
+<label>Коротко о проекте<textarea id="intro" required maxlength="200" rows="2" placeholder="Что это за пространство и для кого оно создано?"></textarea></label>
+<label>Задача и замысел<textarea id="description" rows="4" required placeholder="Что было важно учесть? Как связаны планировка, цвет и материалы?"></textarea></label>
+<label id="planField">Планировка, если есть<input type="file" id="plan" accept="image/png,image/jpeg,image/webp"></label>
+<div id="planBox"></div>
+</fieldset>
+<fieldset><legend>02 &nbsp; Визуализации</legend>
+<p>Первый кадр станет обложкой. На главном экране можно листать первые шесть кадров. Все изображения попадут в галерею. Лучше начать с горизонтальной фотографии.</p>
+<label class="upload">Добавить фотографии<input type="file" id="images" multiple accept="image/jpeg,image/png,image/webp"></label>
+<div id="photos"></div>
+</fieldset>
+<fieldset><legend>03 &nbsp; Дизайн-решения</legend>
+<p>Выберите кадр и объясните, какую задачу решает эта деталь. Добавьте хотя бы одно решение.</p>
+<div id="decisions"></div>
+<button type="button" id="addReason">+ Добавить решение</button>
+</fieldset>
+<button type="button" id="first">Показать этот проект первым</button>
+<button type="button" id="removeProject">Удалить проект из черновика</button>
+</form>
+<div role="status" id="msg"></div>
+<div class="save"><button id="preview">Предпросмотр</button><button id="download" class="pill dark">Скачать для публикации</button></div>
+<p class="hint">Здесь можно продолжить работу с ранее скачанной копией.</p>
+<label class="upload">Открыть файл catalog.json<input type="file" id="load" accept=".json"></label>
+</main>
+<dialog id="help"><button data-close>Закрыть ×</button>
+<h2>Как обновить сайт</h2>
+<p>Публиковать изменения может владелец репозитория gianni090/granat-oreh или соавтор с правом записи. Редактор не запрашивает пароль или токен.</p>
+<ol><li>Проверьте проект в предпросмотре. Нажмите «Скачать для публикации». В файле <b>catalog.json</b> сохраняется весь каталог с изменениями.</li>
+<li>Войдите в GitHub и откройте <a href="https://github.com/gianni090/granat-oreh/upload/main/portfolio" target="_blank" rel="noopener">папку portfolio для загрузки ↗</a>. Перетащите туда скачанный файл. Название должно быть ровно <b>catalog.json</b>, без «(1)».</li>
+<li>Убедитесь, что меняете только <b>portfolio/catalog.json</b>. Подтвердите обновление в ветке <b>main</b> кнопкой <b>Commit changes</b>. Через несколько минут откройте сайт заново.</li></ol>
+<p>Чтобы вернуться к черновику позже, скачайте файл и затем загрузите его внизу редактора. Сверяйте каталог со свежей версией сайта перед публикацией, особенно если его обновляет кто-то ещё.</p></dialog>
+<dialog id="screen"><button data-close>Вернуться к редактированию ×</button><iframe title="Предпросмотр портфолио"></iframe></dialog>
+</body></html>

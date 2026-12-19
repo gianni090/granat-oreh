@@ -50,10 +50,64 @@ function selectDecision(i){
  $('#reasonPhoto').dataset.img=d.photo;
 }
 function contactBtn(label){return '<a class="pill contact" href="'+contact+'" target="_blank" rel="noopener">'+label+icon('diag')+'</a>'}
+function endPage(){return ` <section id="about"><div class="frame bio"><div>${tag('О дизайнере')}<h2>${esc(book.name)}</h2></div><div><p>${esc(book.about)}</p>${contactBtn('Обсудить проект')}</div></div></section>
+ </main>
+ <footer class="frame"><div>${mark}<span>© ${esc(book.name)}</span></div><a href="${contact}" target="_blank" rel="noopener">Telegram ${icon('diag')}</a><a href="#top">Наверх ${icon('up')}</a></footer>`;
+}
+const homeURL=()=>preview?'?preview=1':'./';
+const projectURL=id=>(preview?'?preview=1&':'?')+'project='+encodeURIComponent(id);
+const homeLinks='<a href="#projects">Проекты</a><a href="#approach">Подход</a><a href="#about">О дизайнере</a>';
+const typesFor=()=>[...new Set(book.projects.map(a=>a.type))];
+function projectFilters(types){
+ const names={'Квартира':'Квартиры','Дом':'Дома','Коммерческий интерьер':'Коммерческие интерьеры','Творческий проект':'Творческие проекты'};
+ return types.length<2?'':'<div class="filters" aria-label="Категории проектов">'+['Все',...types].map((x,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===0)+'">'+esc(names[x]||x)+'</button>').join('')+'</div>';
+}
+function projectCard(a,types){
+ const address=projectURL(a.id);
+ const facts=[a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).map(esc).join(' · ');
+ return `<article data-type="${types.indexOf(a.type)+1}" class="entry">
+  <a class="entryImage" href="${address}" aria-label="Открыть проект «${esc(a.title)}»">${img(a.photos[0])}</a>
+  <div class="entryText"><span class="entryFacts">${facts}</span>
+   <h3><a href="${address}">${esc(a.title)}</a></h3>
+   ${a.place?'<span class="location">'+esc(a.place)+'</span>':''}
+   <p>${esc(a.intro)}</p>
+   <div class="entryActions"><a href="${address}">Открыть проект ${icon('next')}</a>
+   ${a.tour?`<a class="quickTour" href="${esc(a.tour)}" data-tour target="_blank" rel="noopener">${icon('cube')} 3D-прогулка</a>`:''}</div>
+  </div>
+ </article>`;
+}
+function home(){
+ const types=typesFor();
+ document.title=book.name+' · Дизайн интерьера';
+ $('#site').innerHTML=`<main class="home" id="top">
+  <header><a class="brand" href="${homeURL()}">${mark}<span>${esc(book.name)}</span></a>
+  <nav>${homeLinks}</nav>${contactBtn('Обсудить проект')}<button id="menu" data-list aria-label="Меню">${icon('menu')}</button></header>
+  <section class="welcome">
+   <div class="welcomeCopy">${tag('Портфолио')}
+   <h1>Дизайн<br><i>интерьеров</i></h1>
+   <p>${esc(book.intro||'Проектирую интерьеры квартир, загородных домов и коммерческих пространств.')}</p>
+   <a class="pill dark" href="#projects">Смотреть проекты ${icon('down')}</a></div>
+   <img alt="Эскиз гостиной и образцы дерева, камня и льна" class="studioPhoto" src="assets/studio.webp" fetchpriority="high">
+  </section>
+  <section class="frame collection" id="projects">
+   <div class="heading"><h2>Проекты</h2>${projectFilters(types)}</div>
+   <div class="entries ${book.projects.length===1?'single':''}">${book.projects.map(a=>projectCard(a,types)).join('')}</div>
+  </section>
+  <section id="approach"><div class="frame">${tag('Подход')}<h2>Как я работаю</h2>
+   <div class="steps">
+    <article><h3>Задача</h3><p>Обсуждаем, кто будет пользоваться пространством и что в нём важно. Для квартиры это могут быть привычки семьи, для кафе — путь гостя от входа до столика.</p></article>
+    <article><h3>Планировка</h3><p>Расставляю мебель на плане и проверяю проходы. Смотрю, удобно ли открыть шкаф, подойти к окну или разойтись в коридоре.</p></article>
+    <article><h3>Материалы и свет</h3><p>Подбираю сочетания фактур и оттенков. На визуализациях показываю, как меняется интерьер при дневном свете и с включёнными светильниками.</p></article>
+   </div>
+  </div></section>
+  ${endPage()}`;
+}
+
 function render(){
  const id=new URLSearchParams(location.search).get('project');
- p=book.projects.find(a=>a.id===id)||book.projects[0];
  contact='https://t.me/'+encodeURIComponent(book.telegram);
+ p=book.projects.find(a=>a.id===id);
+ if(!p) return home();
  const h=esc(p.title).replace(/ и /g,' <i>и</i> ');
  const nav='<button data-list>Проекты '+icon('chev')+'</button>'+(p.plan?'<a href="#layout">Планировка</a>':'')+'<a href="#about">О дизайнере</a>';
  document.title=p.title+' · '+book.name+' — Дизайн интерьера';
@@ -91,9 +145,8 @@ function render(){
   ${p.id==='granat-oreh'?'<p class="note credit">Концептуальные визуализации. Часть изображений доработана с помощью ИИ.</p>':''}
  </section>
  ${book.projects.length>1?`<section class="frame more"><div class="heading"><h2>Другие проекты</h2><button data-list>Все проекты ${icon('diag')}</button></div><div class="other">${book.projects.filter(a=>a!==p).slice(0,4).map(a=>`<a href="?${preview?'preview=1&':''}project=${encodeURIComponent(a.id)}">${img(a.photos[0])}<h3>${esc(a.title)}</h3><span>${esc([a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).join(' · '))}</span></a>`).join('')}</div></section>`:''}
- <section id="about"><div class="frame bio"><div>${tag('О дизайнере')}<h2>${esc(book.name)}</h2></div><div><p>${esc(book.about)}</p>${contactBtn('Обсудить проект')}</div></div></section>
- </main>
- <footer class="frame"><div>${mark}<span>© ${esc(book.name)}</span></div><a href="${contact}" target="_blank" rel="noopener">Telegram ${icon('diag')}</a><a href="#top">Наверх ${icon('up')}</a></footer>`;
+ <div class="return"><a href="${homeURL()}#projects">${icon('prev')} Все проекты</a></div>
+ ${endPage()}`;
  showHero(0);if(p.decisions.length)selectDecision(0);if(p.plan==='granat')showRoom(0);
  swipe($('.hero'),i=>showHero(heroIndex+i));
 }
@@ -114,10 +167,15 @@ function gallery(i){
  pop.querySelector('.controls span').textContent=n(fullIndex)+' / '+n(p.photos.length-1);
 }
 function list(){
- const types=[...new Set(book.projects.map(a=>a.type))];
+ if(!p){
+  openPop('drawer','Меню','<h2>Меню</h2><div class="links">'+homeLinks+contactBtn('Обсудить проект')+'</div>');
+  return;
+ }
+ const types=typesFor();
  openPop('drawer','Проекты',`<h2>Проекты</h2>
- ${types.length>1?`<div class="filters">${['Все',...types].map((x,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===0)+'">'+esc(x)+'</button>').join('')}</div>`:''}
- <div class="items">${book.projects.map(a=>`<a data-type="${types.indexOf(a.type)+1}" href="${a.id===p.id?'#project':(preview?'?preview=1&':'?')+'project='+encodeURIComponent(a.id)}">${img(a.photos[0])}<div><h3>${esc(a.title)}</h3><span>${esc([a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).join(' · '))}</span></div>${icon('diag')}</a>`).join('')}</div>
+ <div class="allLink"><a href="${homeURL()}#projects">${icon('prev')} К портфолио</a></div>
+ ${projectFilters(types)}
+ <div class="items">${book.projects.map(a=>`<a data-type="${types.indexOf(a.type)+1}" href="${a.id===p.id?'#project':projectURL(a.id)}">${img(a.photos[0])}<div><h3>${esc(a.title)}</h3><span>${esc([a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).join(' · '))}</span></div>${icon('diag')}</a>`).join('')}</div>
  <div class="links"><a href="#solutions" ${p.decisions.length?'':'hidden'}>Дизайн-решения</a>${p.plan?'<a href="#layout">Планировка</a>':''}<a href="#gallery">Галерея проекта</a><a href="#about">О дизайнере</a>${contactBtn('Обсудить проект')}</div>`);
 }
 document.addEventListener('click',e=>{
@@ -135,8 +193,8 @@ document.addEventListener('click',e=>{
  }
  if('img' in d)gallery(Number(d.img));
  if('enlarge' in d)openPop('viewer','Планировка','<figure>'+img({src:p.plan,alt:'Планировка'},false)+'</figure>');
- if('tour' in d&&p.tour.startsWith('https://gianni090.github.io/granat-oreh/')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
-  e.preventDefault();openPop('tourFrame','3D-прогулка','<div class="tourBar"><a href="'+esc(p.tour)+'" target="_blank" rel="noopener">Открыть в новой вкладке '+icon('diag')+'</a></div><iframe title="3D-прогулка по квартире" allowfullscreen src="'+esc(p.tour)+'"></iframe>');
+ if('tour' in d&&b.href.startsWith('https://gianni090.github.io/granat-oreh/')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+  e.preventDefault();openPop('tourFrame','3D-прогулка','<div class="tourBar"><a href="'+esc(b.href)+'" target="_blank" rel="noopener">Открыть в новой вкладке '+icon('diag')+'</a></div><iframe title="3D-прогулка по интерьеру" allowfullscreen src="'+esc(b.href)+'"></iframe>');
  }
  if('filter' in d){
   $$('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -147,7 +205,7 @@ document.addEventListener('keydown',e=>{
  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
  const delta=e.key==='ArrowRight'?1:-1;
  if(pop.open){if(pop.querySelector('.controls'))gallery(fullIndex+delta)}
- else if(scrollY<innerHeight*.6)showHero(heroIndex+delta);
+ else if(p&&scrollY<innerHeight*.6)showHero(heroIndex+delta);
 });
 function swipe(el,fn){
  let point;
@@ -166,6 +224,6 @@ function swipe(el,fn){
   }else book=await fetch('catalog.json',{cache:'no-cache'}).then(r=>r.json());
   render();
   if(preview)$('.brand').href='?preview=1';
-  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
  }catch(e){console.error(e);$('#site').innerHTML='<p class="loading">Не удалось загрузить портфолио. <a href="./">Обновить</a> · <a href="../#hall">Открыть 3D-тур</a></p>'}
 })();

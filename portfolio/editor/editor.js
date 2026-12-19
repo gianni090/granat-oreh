@@ -23,7 +23,8 @@ function fillList(){
  catalog.projects.forEach((v,i)=>list.add(new Option(v.title||'Новый проект',i,false,v===project)));
 }
 function render(v){
- project=v;edit.hidden=false;fillList();
+ project=v;edit.hidden=false;
+ $('#homeText').value=catalog.intro||'Проектирую интерьеры квартир, загородных домов и коммерческих пространств.';fillList();
  for(const k of fields)$('#'+k).value=v[k]||'';
  for(const k of profile)$('#'+k).value=catalog[k]||'';
  $('#first').hidden=catalog.projects[0]===v;
@@ -119,6 +120,7 @@ $('#addReason').onclick=()=>{dirty=true;project.decisions.push({title:'',reason:
 for(const k of fields.concat(profile)){
  $('#'+k).oninput=e=>{(profile.includes(k)?catalog:project)[k]=e.target.value;dirty=true;if(k==='title')fillList()};
 }
+$('#homeText').oninput=e=>{catalog.intro=e.target.value;dirty=true};
 edit.onsubmit=e=>e.preventDefault();
 $('#projects').onchange=e=>render(catalog.projects[+e.target.value]);
 $('#add').onclick=()=>{
@@ -126,7 +128,7 @@ $('#add').onclick=()=>{
  const v={id:'p-'+Date.now().toString(36),title:'',type:'Квартира',year:String(new Date().getFullYear()),status:'Дизайн-концепция',photos:[],decisions:[{title:'',reason:'',photo:0}]};
  catalog.projects.push(v);dirty=true;render(v);$('#title').focus();
 };
-$('#first').onclick=()=>{catalog.projects=catalog.projects.filter(a=>a!==project);catalog.projects.unshift(project);dirty=true;render(project);msg('На главной странице будет «'+project.title+'».')};
+$('#first').onclick=()=>{catalog.projects=catalog.projects.filter(a=>a!==project);catalog.projects.unshift(project);dirty=true;render(project);msg('Первым в каталоге будет «'+project.title+'».')};
 $('#removeProject').onclick=()=>{
  if(catalog.projects.length>1&&confirm('Убрать этот проект из черновика? На сайте ничего не изменится до публикации.')){
   catalog.projects=catalog.projects.filter(v=>v!==project);dirty=true;render(catalog.projects[0]);
@@ -134,13 +136,21 @@ $('#removeProject').onclick=()=>{
 };
 $('#publish').onclick=()=>$('#help').showModal();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function showPreview(view){
+ $('#screen iframe').src='../?preview=1'+(view==='project'?'&project='+encodeURIComponent(project.id):'');
+}
+document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>showPreview(btn.dataset.view));
 $('#preview').onclick=()=>{
  if(!check())return;
- $('#screen').showModal();$('#screen iframe').src='../?preview=1&project='+encodeURIComponent(project.id);
+ $('#screen').showModal();showPreview('project');
 };
 $('#screen').onclose=()=>$('#screen iframe').src='about:blank';
 window.addEventListener('message',e=>{
- if(e.origin===location.origin&&e.source===$('#screen iframe').contentWindow&&e.data==='portfolio-preview')e.source.postMessage({catalog},location.origin);
+ if(e.origin===location.origin&&e.source===$('#screen iframe').contentWindow&&e.data==='portfolio-preview'){
+  const view=new URL(e.source.location.href).searchParams.has('project')?'project':'home';
+  document.querySelectorAll('[data-view]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.view===view)));
+  e.source.postMessage({catalog},location.origin);
+ }
 });
 $('#download').onclick=()=>{
  if(!check())return;

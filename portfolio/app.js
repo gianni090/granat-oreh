@@ -142,7 +142,6 @@ function render(){
  <section class="frame gallery" id="gallery">
   <div class="heading"><h2>Галерея проекта</h2><button data-img="0">Смотреть все (${p.photos.length}) ${icon('diag')}</button></div>
   <div class="grid">${(p.id==='granat-oreh'&&p.photos.length>=12?[7,6,3,5,9,11]:p.photos.slice(0,6).map((_,i)=>i)).map(i=>'<button class="picture" data-img="'+i+'">'+img(p.photos[i])+icon('expand')+'</button>').join('')}</div>
-  ${p.id==='granat-oreh'?'<p class="note credit">Концептуальные визуализации. Часть изображений доработана с помощью ИИ.</p>':''}
  </section>
  ${book.projects.length>1?`<section class="frame more"><div class="heading"><h2>Другие проекты</h2><button data-list>Все проекты ${icon('diag')}</button></div><div class="other">${book.projects.filter(a=>a!==p).slice(0,4).map(a=>`<a href="?${preview?'preview=1&':''}project=${encodeURIComponent(a.id)}">${img(a.photos[0])}<h3>${esc(a.title)}</h3><span>${esc([a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).join(' · '))}</span></a>`).join('')}</div></section>`:''}
  <div class="return"><a href="${homeURL()}#projects">${icon('prev')} Все проекты</a></div>

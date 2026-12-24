@@ -886,7 +886,7 @@ async function start(){
   lens=draw(S);ui();$('progress').value=1;$('loading').hidden=true;
   document.body.classList.add('ready');requestAnimationFrame(update);
   setTimeout(()=>{$('hint').hidden=true},8500)
- }catch(e){$('loading').hidden=true;$('error').hidden=false;$('reason').textContent=e.message;console.error(e)}
+ }catch(e){if(location.protocol==='https:'||location.protocol==='http:'){location.replace('360.html'+location.hash);return}$('loading').hidden=true;$('error').hidden=false;$('reason').textContent=e.message;console.error(e)}
 }
 start()
 

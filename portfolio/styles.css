@@ -340,3 +340,16 @@ header .contact:hover{background:#fffcf6}
 .lvAlbum .lvRooms #roomView img{object-fit:contain}
 .lvAlbum .lvRooms #roomView button:hover img{transform:none}
 @media(max-height:500px){.lvAlbum .viewer figure{inset:12px 9% 62px;gap:6px}.lvAlbum .viewer figcaption{font-size:12px}.lvAlbum .controls{bottom:8px}.lvAlbum .viewer img{max-height:calc(100% - 36px)}}
+
+.lvAlbum #roomView .lvRoomActions{display:flex;flex-wrap:wrap;column-gap:18px;align-items:center}
+.lvAlbum #roomView button.lvRoomLink{display:inline-block;width:auto;aspect-ratio:auto;background:none;line-height:1.55;border-bottom:1px solid currentColor}
+.lvAlbum .lvSwitch .viewModel{font-size:14px;border-bottom:1px solid currentColor;padding:6px 0}
+.lvAlbum .lvDemo{position:absolute;bottom:18px;right:18px;color:white;background:#2e1f19cc;padding:12px 18px;font-size:14px;border-radius:28px}
+.lvAlbum .viewer figure{gap:10px}
+.lvAlbum .viewer figcaption{font-size:clamp(12px,1vw,15px)}
+.lvAlbum .viewer img{max-height:calc(100% - 86px)}
+.lvAlbum .lvCaption{white-space:nowrap;margin-top:3px}
+.lvAlbum .gallery .grid button img{object-fit:contain}
+.lvAlbum .lvSwitch{flex-wrap:wrap}
+@media (max-width:730px){.lvAlbum .viewer figure{inset:49px 3% 78px}.lvAlbum .viewer img{max-height:calc(100% - 117px)}}
+@media (max-height:500px){.lvAlbum .viewer figure{inset:10px 8% 62px}.lvAlbum .viewer img{max-height:calc(100% - 64px)}}

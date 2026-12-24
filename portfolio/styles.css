@@ -284,3 +284,59 @@ header .contact:hover{background:#fffcf6}
  .steps{grid-template-columns:1fr;gap:26px;margin-top:32px}
  .steps article{padding-top:13px}.steps h3{font-size:32px;margin:6px 0 11px}.steps p{font-size:15px}
 }
+
+/* Лаврушинский */
+.lvRooms{grid-template-columns:32% 28% 34%;gap:3%;align-items:center}
+.lvPlan{position:relative;width:100%;aspect-ratio:447/581}
+.lvPlan img{position:absolute;inset:0}
+.lvPlan button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(22px,2.1vw,36px);aspect-ratio:1;display:grid;place-items:center;background:#474941;color:white;font-size:clamp(10px,.87vw,14px);border:1px solid var(--paper)}
+.lvPlan button.chosen,.lvPlan button:hover{background:#792b3a;box-shadow:0 0 0 4px #792b3a36;z-index:1}
+.lvRooms .roomList button{padding:9px 0;font-size:clamp(13px,1vw,18px);gap:10px}
+.lvRooms #roomView button{aspect-ratio:1.55}
+.lvRooms #roomView p span{white-space:nowrap}
+.lvRoomLink{display:inline-block;margin-top:18px;border-bottom:1px solid currentColor;padding-bottom:4px;color:var(--red);font-size:14px}
+.lvSource{margin-top:22px;max-width:62ch;font-size:14px;line-height:1.65;color:#61574b}
+.lvSource a{border-bottom:1px solid #948877}
+.lvGallery button{aspect-ratio:1.6}
+.lvGallery button img{object-fit:contain}
+.lvAlbum #cover img{object-position:center}
+.lvAlbum .heroBase h1{font-size:clamp(60px,8.35vw,158px)}
+.lvAlbum .gallery .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lvAlbum .gallery .grid button{aspect-ratio:1.6}
+.lvAlbum .gallery .grid button:first-child{grid-column:1/-1}
+.lvAlbum .gallery .grid button:hover img{transform:none}
+.lvAlbum .gallery .grid button:hover svg{background:#702634}
+.lvAlbum .solutions #reasonPhoto{aspect-ratio:1.6}
+.lvAlbum .solutions #reasonPhoto:hover img{transform:none}
+.lvAlbum .walk{gap:20px;flex-wrap:wrap}
+.lvSwitch{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.lvSwitch>a:last-child{border-bottom:1px solid var(--red);padding-bottom:3px;color:var(--red)}
+@media(max-width:1060px){
+ .lvRooms{grid-template-columns:1fr 1fr;gap:20px}
+ .lvPlan{max-width:410px;justify-self:center}
+ .lvRooms #roomView{grid-column:1/-1}
+ .lvRooms .roomList button{font-size:13px;padding:8px 0}
+ .lvAlbum .heroBase h1{font-size:10.1vw}
+}
+@media(max-width:730px){
+ .lvRooms{grid-template-columns:minmax(0,1fr);gap:18px}
+ .lvRooms .lvPlan{grid-column:1;grid-row:1;width:min(83vw,335px)}
+ .lvRooms #roomView{grid-column:1;grid-row:2}
+ .lvRooms #roomView p{font-size:14px}
+ .lvRooms #roomView p span{display:inline}
+ .lvRooms .roomList{grid-column:1;grid-row:3;max-height:215px;overflow:auto;overscroll-behavior:contain}
+ .lvRooms .roomList button{min-height:42px}
+ .lvAlbum .heroBase h1{font-size:12vw;white-space:nowrap}
+ .lvAlbum .gallery .grid{grid-template-columns:1fr;gap:15px}
+ .lvAlbum .gallery .heading{flex-wrap:wrap;gap:16px}
+ .lvAlbum .gallery .heading button{white-space:nowrap}
+ .lvAlbum .walk .lvSwitch{gap:16px}
+}
+
+.lvCaption{font-size:.92em;display:inline-block;text-decoration:underline;text-underline-offset:4px;line-height:1.55}
+.lvAlbum .viewer figure{inset:50px 3% 82px}
+.lvAlbum .viewer figcaption{line-height:1.45}
+.lvAlbum .viewer img{height:auto;max-height:calc(100% - 65px);width:auto;max-width:100%}
+.lvAlbum .lvRooms #roomView img{object-fit:contain}
+.lvAlbum .lvRooms #roomView button:hover img{transform:none}
+@media(max-height:500px){.lvAlbum .viewer figure{inset:12px 9% 62px;gap:6px}.lvAlbum .viewer figcaption{font-size:12px}.lvAlbum .controls{bottom:8px}.lvAlbum .viewer img{max-height:calc(100% - 36px)}}

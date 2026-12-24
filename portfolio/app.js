@@ -49,9 +49,10 @@ function showRoom(i){
 }
 function showHero(i){
  heroIndex=(i+count())%count();
- const pic=p.photos[heroIndex];
+ const frame=p.covers?.[heroIndex]??heroIndex;
+ const pic=p.photos[frame];
  $('#cover').innerHTML=img(pic,false);
- $('#cover').dataset.current=heroIndex;
+ $('#cover').dataset.current=frame;
  if($('#current')){
   $('#current').textContent=n(heroIndex);
   $('#progress').style.width=((heroIndex+1)/count()*100)+'%';
@@ -66,7 +67,7 @@ function selectDecision(i){
  delete button.dataset.model;delete button.dataset.img;
  if(p.modelViews&&i===1){
   const media=p.modelViews.findIndex(x=>x.view==='tv');
-  button.innerHTML=img(p.photos[0],false)+'<span class="lvDemo">Показать экран в 3D ↗</span>';
+  button.innerHTML=img(p.photos[d.photo],false)+'<span class="lvDemo">Показать экран в 3D ↗</span>';
   button.dataset.model=media;
   button.setAttribute('aria-label','Показать экран в 3D-модели');
  }else{
@@ -91,7 +92,7 @@ function projectCard(a,types){
  const address=projectURL(a.id);
  const facts=[a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).map(esc).join(' · ');
  return `<article data-type="${types.indexOf(a.type)+1}" class="entry">
-  <a class="entryImage" href="${address}" aria-label="Открыть проект «${esc(a.title)}»">${img(a.photos[0])}</a>
+  <a class="entryImage" href="${address}" aria-label="Открыть проект «${esc(a.title)}»">${img(a.photos[a.covers?.[0]??0])}</a>
   <div class="entryText"><span class="entryFacts">${facts}</span>
    <h3><a href="${address}">${esc(a.title)}</a></h3>
    ${a.place?'<span class="location">'+esc(a.place)+'</span>':''}
@@ -128,6 +129,15 @@ function home(){
   ${endPage()}`;
 }
 
+function apartmentGallery(){
+ const links=p.sections.map(({slug,title},i)=>'<a href="#'+esc(slug)+'"><small>'+n(i)+'</small>'+esc(title)+'</a>').join('');
+ const chapters=p.sections.map(({slug,title,note,start},i)=>{
+  const frames=p.photos.slice(start,p.sections[i+1]?.start);
+  const pictures=frames.map((ph,j)=>'<button class="picture" data-img="'+(start+j)+'">'+img(ph)+icon('expand')+'</button>').join('');
+  return '<section id="'+esc(slug)+'" class="lvChapter" aria-labelledby="title-'+esc(slug)+'"><div class="lvHeading"><h3 id="title-'+esc(slug)+'"><small>'+n(i)+'</small>'+esc(title)+'</h3><p>'+esc(note)+'</p></div><div class="grid'+(frames.length===2?' lvPair':'')+'">'+pictures+'</div><div class="lvFoot"><a href="#gallery">К разделам ↑</a><a href="#layout">План квартиры ↘</a></div></section>';
+ }).join('');
+ return '<div class="lvLinks" role="navigation" aria-label="Разделы галереи">'+links+'</div>'+chapters;
+}
 function render(){
  const id=new URLSearchParams(location.search).get('project');
  contact='https://t.me/'+encodeURIComponent(book.telegram);
@@ -167,9 +177,9 @@ function render(){
   </div></section>`:''}
  <section class="frame gallery" id="gallery">
   <div class="heading"><h2>${p.modelViews?'Визуализации':'Галерея проекта'}</h2><button data-img="0">Смотреть все (${p.photos.length}) ${icon('diag')}</button></div>
-  <div class="grid">${(p.id==='lavrushinsky'?p.photos.map((_,i)=>i):p.id==='granat-oreh'&&p.photos.length>=12?[7,6,3,5,9,11]:p.photos.slice(0,6).map((_,i)=>i)).map(i=>'<button class="picture" data-img="'+i+'">'+img(p.photos[i])+icon('expand')+'</button>').join('')}</div>
+  ${p.sections?apartmentGallery():`<div class="grid">${(p.id==='lavrushinsky'?p.photos.map((_,i)=>i):p.id==='granat-oreh'&&p.photos.length>=12?[7,6,3,5,9,11]:p.photos.slice(0,6).map((_,i)=>i)).map(i=>'<button class="picture" data-img="'+i+'">'+img(p.photos[i])+icon('expand')+'</button>').join('')}</div>`}
  </section>
- ${book.projects.length>1?`<section class="frame more"><div class="heading"><h2>Другие проекты</h2><button data-list>Все проекты ${icon('diag')}</button></div><div class="other">${book.projects.filter(a=>a!==p).slice(0,4).map(a=>`<a href="?${preview?'preview=1&':''}project=${encodeURIComponent(a.id)}">${img(a.photos[0])}<h3>${esc(a.title)}</h3><span>${esc([a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).join(' · '))}</span></a>`).join('')}</div></section>`:''}
+ ${book.projects.length>1?`<section class="frame more"><div class="heading"><h2>Другие проекты</h2><button data-list>Все проекты ${icon('diag')}</button></div><div class="other">${book.projects.filter(a=>a!==p).slice(0,4).map(a=>`<a href="?${preview?'preview=1&':''}project=${encodeURIComponent(a.id)}">${img(a.photos[a.covers?.[0]??0])}<h3>${esc(a.title)}</h3><span>${esc([a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).join(' · '))}</span></a>`).join('')}</div></section>`:''}
  <div class="return"><a href="${homeURL()}#projects">${icon('prev')} Все проекты</a></div>
  ${endPage()}`;
  if(p.modelViews)$('#project').after($('#gallery'));
@@ -206,7 +216,7 @@ function list(){
  openPop('drawer','Проекты',`<h2>Проекты</h2>
  <div class="allLink"><a href="${homeURL()}#projects">${icon('prev')} К портфолио</a></div>
  ${projectFilters(types)}
- <div class="items">${book.projects.map(a=>`<a data-type="${types.indexOf(a.type)+1}" href="${a.id===p.id?'#project':projectURL(a.id)}">${img(a.photos[0])}<div><h3>${esc(a.title)}</h3><span>${esc([a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).join(' · '))}</span></div>${icon('diag')}</a>`).join('')}</div>
+ <div class="items">${book.projects.map(a=>`<a data-type="${types.indexOf(a.type)+1}" href="${a.id===p.id?'#project':projectURL(a.id)}">${img(a.photos[a.covers?.[0]??0])}<div><h3>${esc(a.title)}</h3><span>${esc([a.type,a.area?a.area+' м²':'',a.city].filter(Boolean).join(' · '))}</span></div>${icon('diag')}</a>`).join('')}</div>
  <div class="links"><a href="#solutions" ${p.decisions.length?'':'hidden'}>Дизайн-решения</a>${p.plan?'<a href="#layout">Планировка</a>':''}<a href="#gallery">Галерея проекта</a><a href="#about">О дизайнере</a>${contactBtn('Обсудить проект')}</div>`);
 }
 document.addEventListener('click',e=>{
@@ -256,7 +266,7 @@ function swipe(el,fn){
     });
     parent.postMessage('portfolio-preview',location.origin);
    });
-  }else book=await fetch('catalog.json?v=lv03',{cache:'no-cache'}).then(r=>r.json());
+  }else book=await fetch('catalog.json?v=lv04',{cache:'no-cache'}).then(r=>r.json());
   render();
   if(preview)$('.brand').href='?preview=1';
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});

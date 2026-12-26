@@ -15,8 +15,8 @@
       "status": "Авторская концепция",
       "intro": "Квартира для семьи с двумя подростками в Замоскворечье.",
       "description": "Из прихожей можно сразу пройти в кухню-гостиную с большим обеденным столом у радиусного окна. В другую сторону уходит коридор к двум детским и спальне родителей. У каждой спальни своя гардеробная и ванная или душевая.",
-      "tour": "lavrushinsky/tour.html?v=5",
-      "plan": "lavrushinsky/plan.png",
+      "tour": "lavrushinsky/tour.html?v=6",
+      "plan": "lavrushinsky/plan06.svg",
       "rooms": [
         [
           "Кухня-гостиная",
@@ -143,44 +143,44 @@
           "alt": "Гардеробная у входа. Верхняя одежда, полки для обуви и подсвеченная ниша с лотком для ключей"
         },
         {
-          "src": "lavrushinsky/finishes/powder.webp",
-          "alt": "Гостевой санузел. Настенный смеситель и раковина под каменной столешницей",
+          "src": "lavrushinsky/detail/powder.webp",
+          "alt": "Гостевой санузел. Сенсорный смеситель и раковина под каменной столешницей",
           "view": "guest"
         },
         {
-          "src": "lavrushinsky/finishes/lounge.webp",
+          "src": "lavrushinsky/detail/lounge.webp",
           "view": "living",
           "alt": "Гостиная со стороны холла. Проход к кухне огибает светлую колонну"
         },
         {
-          "src": "lavrushinsky/editorial/c.webp",
-          "alt": "Гостиная с диваном из винного бархата. За ним видны столовая и кухня",
+          "src": "lavrushinsky/detail/c.webp",
+          "alt": "Винный бархат дивана и панорама Москвы за окнами столовой",
           "view": "living"
         },
         {
-          "src": "lavrushinsky/finishes/smooth.webp",
+          "src": "lavrushinsky/detail/smooth.webp",
           "view": "panel",
           "alt": "Раздвижное панно над ореховой консолью на гладкой стене гостиной"
         },
         {
-          "src": "lavrushinsky/finishes/table.webp",
+          "src": "lavrushinsky/detail/table.webp",
           "view": "dining",
-          "alt": "Столовая. Вид на остров, гостиную и проход в холл"
+          "alt": "Обеденный стол на четверых. За спинкой дивана видны панно и ореховая консоль"
         },
         {
-          "src": "lavrushinsky/editorial/g.webp",
+          "src": "lavrushinsky/detail/g.webp",
           "alt": "Кухня. Остров на три места и встроенная техника в двух пеналах",
           "view": "kitchen"
         },
         {
-          "src": "lavrushinsky/editorial/h.webp",
-          "alt": "Овальный стол и подвес у радиусного остекления",
+          "src": "lavrushinsky/detail/h.webp",
+          "alt": "Овальный стол у радиусного окна с видом в сторону Кремля",
           "view": "dining"
         },
         {
-          "src": "lavrushinsky/rooms/terrace.webp",
+          "src": "lavrushinsky/detail/terrace.webp",
           "view": "terrace",
-          "alt": "Балкон у столовой. Радиусное остекление и два кресла у ограждения"
+          "alt": "Балкон у столовой. Два кресла у стеклянного ограждения"
         },
         {
           "src": "lavrushinsky/finishes/oakreturn.webp",
@@ -193,7 +193,7 @@
           "alt": "К спальням. Пейзаж внутри широкой рамы из молдинга, ночная подсветка у пола"
         },
         {
-          "src": "lavrushinsky/rooms/botanical.webp",
+          "src": "lavrushinsky/detail/botanical.webp",
           "view": "botany",
           "alt": "Первая детская. Кровать под аркой, окно и рабочая зона у правой стены"
         },
@@ -203,12 +203,12 @@
           "alt": "Первая гардеробная. Орех и шалфейные фасады с утопленными ручками"
         },
         {
-          "src": "lavrushinsky/finishes/bathone.webp",
-          "alt": "Ванная первой детской. Настенный смеситель, зеркальный шкаф и зелёная плитка у ванны",
+          "src": "lavrushinsky/detail/bathone.webp",
+          "alt": "Ванная первой детской. Сенсорный смеситель, зеркальный шкаф и зелёная плитка у ванны",
           "view": "bath1"
         },
         {
-          "src": "lavrushinsky/rooms/marine.webp",
+          "src": "lavrushinsky/detail/marine.webp",
           "view": "wave",
           "alt": "Вторая детская. Общий вид от входа на кровать, окно и стеллаж со столом"
         },
@@ -218,14 +218,14 @@
           "alt": "Вторая гардеробная. Дуб, серо-синие фасады и подсветка шкафов"
         },
         {
-          "src": "lavrushinsky/finishes/bathtwo.webp",
-          "alt": "Душевая второй детской. Синяя плитка и тумба из светлого дуба",
+          "src": "lavrushinsky/detail/bathtwo.webp",
+          "alt": "Душевая второй детской. Дубовая тумба, встроенная раковина и сенсорный смеситель",
           "view": "bath2"
         },
         {
-          "src": "lavrushinsky/rooms/suite.webp",
+          "src": "lavrushinsky/detail/suite.webp",
           "view": "suite",
-          "alt": "Спальня родителей. Проход между кроватью и туалетным столиком к балкону"
+          "alt": "Спальня родителей. Телевизор на стене из травертина напротив кровати"
         },
         {
           "src": "lavrushinsky/editorial/bedroom.webp",
@@ -238,14 +238,14 @@
           "alt": "Гардеробная родителей. Встроенная витрина с лотками для часов и украшений"
         },
         {
-          "src": "lavrushinsky/finishes/bathclean.webp",
-          "alt": "Ванная родителей. Настенный смеситель и закрытый шкаф для стиральной и сушильной машин",
+          "src": "lavrushinsky/detail/bathclean.webp",
+          "alt": "Ванная родителей. Сенсорный смеситель и шкаф для стиральной и сушильной машин",
           "view": "closed"
         },
         {
-          "src": "lavrushinsky/rooms/balcony.webp",
+          "src": "lavrushinsky/detail/balcony.webp",
           "view": "sunset",
-          "alt": "Малый балкон. Вид на спальню и проход в гардеробную"
+          "alt": "Малый балкон. Вид на телевизор в спальне и проход в гардеробную"
         }
       ],
       "decisions": [
@@ -283,36 +283,41 @@
           "title": "Витрина для часов и украшений",
           "reason": "Между шкафами гардеробной родителей остаётся около метра по предварительной модели. Витрина со стеклянным верхом и выдвижными лотками встроена слева, чтобы сохранить проход к спальне.",
           "photo": 20
+        },
+        {
+          "title": "Смеситель с датчиком",
+          "reason": "У каждой раковины короткий латунный излив направлен по центру чаши. Датчик включает воду, когда к нему подносят руки. Для настройки температуры и обслуживания клапана предусмотрен доступ из тумбы.",
+          "photo": 14
         }
       ],
       "modelViews": [
         {
-          "src": "lavrushinsky/pictures/c.webp?v=5",
+          "src": "lavrushinsky/pictures/c.webp?v=6",
           "alt": "Гостиная со стороны окна. За диваном видны обеденный стол и кухня",
           "view": "living"
         },
         {
-          "src": "lavrushinsky/pictures/g.webp",
+          "src": "lavrushinsky/pictures/g.webp?v=6",
           "alt": "Остров на три места и кухонная стена с колоннами для техники",
           "view": "kitchen"
         },
         {
-          "src": "lavrushinsky/pictures/k.webp",
+          "src": "lavrushinsky/pictures/k.webp?v=6",
           "alt": "Первая детская. Шалфейное изголовье и арка с ботаническим рисунком",
           "view": "botany"
         },
         {
-          "src": "lavrushinsky/pictures/l.webp",
+          "src": "lavrushinsky/pictures/l.webp?v=6",
           "alt": "Вторая детская. Дубовые панели и рельеф над кроватью",
           "view": "wave"
         },
         {
-          "src": "lavrushinsky/pictures/bedroom.webp",
-          "alt": "Спальня родителей. Ореховые панели и оливковый текстиль",
+          "src": "lavrushinsky/pictures/bedroom.webp?v=6",
+          "alt": "Спальня родителей. Стена с телевизором и выход на балкон",
           "view": "suite"
         },
         {
-          "src": "lavrushinsky/pictures/ca.webp?v=5",
+          "src": "lavrushinsky/pictures/ca.webp?v=6",
           "alt": "Вечерний свет в гостиной",
           "view": "evening"
         },
@@ -327,52 +332,52 @@
           "view": "backpacks"
         },
         {
-          "src": "lavrushinsky/pictures/q.webp?v=5",
-          "alt": "Гостевой санузел. Каменная раковина и зеркало между бра",
+          "src": "lavrushinsky/pictures/q.webp?v=6",
+          "alt": "Гостевой санузел. Подстольная раковина и сенсорный смеситель",
           "view": "guest"
         },
         {
-          "src": "lavrushinsky/pictures/column.webp?v=5",
+          "src": "lavrushinsky/pictures/column.webp?v=6",
           "alt": "Вид от окна на колонну и проход к кухне",
           "view": "living"
         },
         {
-          "src": "lavrushinsky/pictures/e.webp?v=5",
+          "src": "lavrushinsky/pictures/e.webp?v=6",
           "alt": "Гостиная. Кресло у окна и журнальный стол с рифлёным основанием",
           "view": "living"
         },
         {
-          "src": "lavrushinsky/pictures/i.webp?v=5",
+          "src": "lavrushinsky/pictures/i.webp?v=6",
           "alt": "Пейзаж над консолью в закрытом положении",
           "view": "panel"
         },
         {
-          "src": "lavrushinsky/pictures/i2.webp?v=5",
+          "src": "lavrushinsky/pictures/i2.webp?v=6",
           "alt": "Половины панно раздвинуты, телевизор открыт",
           "view": "tv"
         },
         {
-          "src": "lavrushinsky/pictures/h.webp?v=5",
+          "src": "lavrushinsky/pictures/h.webp?v=6",
           "alt": "Овальный стол и подвес у радиусного остекления",
           "view": "dining"
         },
         {
-          "src": "lavrushinsky/pictures/k2.webp",
+          "src": "lavrushinsky/pictures/k2.webp?v=6",
           "alt": "Три подвеса над островом. Вид на рабочую стену",
           "view": "kitchen"
         },
         {
-          "src": "lavrushinsky/pictures/t.webp",
+          "src": "lavrushinsky/pictures/t.webp?v=6",
           "alt": "Слева микроволновая печь над духовым шкафом, справа кофемашина",
           "view": "appliances"
         },
         {
-          "src": "lavrushinsky/pictures/u.webp",
+          "src": "lavrushinsky/pictures/u.webp?v=6",
           "alt": "Винный шкаф в торце острова",
           "view": "wine"
         },
         {
-          "src": "lavrushinsky/pictures/z.webp",
+          "src": "lavrushinsky/pictures/z.webp?v=6",
           "alt": "Витрина с вертикальным рифлением и подсветка фартука",
           "view": "kitchen"
         },
@@ -382,62 +387,62 @@
           "view": "hall"
         },
         {
-          "src": "lavrushinsky/pictures/d1.webp?v=5",
+          "src": "lavrushinsky/pictures/d1.webp?v=6",
           "alt": "Проход к первой детской через гардеробную",
           "view": "wardrobe1"
         },
         {
-          "src": "lavrushinsky/pictures/r.webp",
+          "src": "lavrushinsky/pictures/r.webp?v=6",
           "alt": "Первая детская. Стол и книжные полки",
           "view": "study1"
         },
         {
-          "src": "lavrushinsky/pictures/v.webp",
+          "src": "lavrushinsky/pictures/v.webp?v=6",
           "alt": "Первая ванная. Стеклянный экран у ванны и зеркальный шкаф",
           "view": "bath1"
         },
         {
-          "src": "lavrushinsky/pictures/d2.webp?v=5",
+          "src": "lavrushinsky/pictures/d2.webp?v=6",
           "alt": "Гардеробная второй детской. Дуб и серо-синие фасады",
           "view": "wardrobe2"
         },
         {
-          "src": "lavrushinsky/pictures/s.webp",
+          "src": "lavrushinsky/pictures/s.webp?v=6",
           "alt": "Вторая детская. Письменный стол у окна",
           "view": "study2"
         },
         {
-          "src": "lavrushinsky/pictures/w.webp",
+          "src": "lavrushinsky/pictures/w.webp?v=6",
           "alt": "Душевая второй детской. Стена из синей плитки и светлая тумба",
           "view": "bath2"
         },
         {
-          "src": "lavrushinsky/pictures/x.webp?v=5",
+          "src": "lavrushinsky/pictures/x.webp?v=6",
           "alt": "Гардеробная родителей. Витрина слева от прохода",
           "view": "wardrobe"
         },
         {
-          "src": "lavrushinsky/pictures/m2.webp",
+          "src": "lavrushinsky/pictures/m2.webp?v=6",
           "alt": "Спальня родителей. Светильники по сторонам изголовья",
           "view": "suite"
         },
         {
-          "src": "lavrushinsky/pictures/n.webp",
+          "src": "lavrushinsky/pictures/n.webp?v=6",
           "alt": "Ванная родителей. Закрытый шкаф постирочной рядом с раковиной",
           "view": "closed"
         },
         {
-          "src": "lavrushinsky/pictures/o.webp",
+          "src": "lavrushinsky/pictures/o.webp?v=6",
           "alt": "Ванная родителей. За двумя дверцами расположены стиральная и сушильная машины",
           "view": "utility"
         },
         {
-          "src": "lavrushinsky/pictures/entrybal.webp",
+          "src": "lavrushinsky/pictures/entrybal.webp?v=6",
           "alt": "Балкон у столовой. Два кресла у закругления фасада",
           "view": "terrace"
         },
         {
-          "src": "lavrushinsky/pictures/innerbal.webp",
+          "src": "lavrushinsky/pictures/innerbal.webp?v=6",
           "alt": "Балкон спальни. Зона отдыха у остекления",
           "view": "sunset"
         }
@@ -452,7 +457,7 @@
         {
           "slug": "living",
           "title": "Кухня-гостиная",
-          "note": "Диван отделяет гостиную от столовой. Со стороны окон к столу можно пройти напрямую, а со стороны холла путь к острову огибает колонну.",
+          "note": "У радиусного окна я поставила овальный стол. За столом виден город, а на обращённой к дивану стене две части пейзажа скрывают телевизор.",
           "start": 3
         },
         {
@@ -476,7 +481,7 @@
         {
           "slug": "parents",
           "title": "Спальня родителей",
-          "note": "В гардеробной по пути в спальню я встроила витрину для часов и украшений в ряд шкафов. У окна, рядом с выходом на балкон, поставила туалетный столик.",
+          "note": "Напротив кровати я разместила телевизор на светлом травертине. Под ним подвесная тумба из ореха. У выхода на балкон остался свободный проход, а зеркало в полный рост находится в гардеробной.",
           "start": 18
         }
       ],

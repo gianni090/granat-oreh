@@ -30,10 +30,10 @@ function drawPlan(){
 function lavLayout(){
  const pins=p.rooms.map(([name,area,index,x,y],i)=>'<button data-room="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+esc(name)+'">'+n(i)+'</button>').join('');
  const rows=p.rooms.map(([name,area],i)=>'<button data-room="'+i+'"><small>'+n(i)+'</small>'+esc(name)+'<span>'+esc(area)+' м²</span></button>').join('');
- return '<div class="rooms lvRooms"><div class="roomList">'+rows+'</div><div class="lvPlan"><img src="lavrushinsky/plan05.svg" alt="План квартиры с мебелью">'+pins+'</div><div id="roomView"></div></div><p class="note">Выберите номер на плане или название помещения. Площади приведены по экспликации застройщика. Общая площадь указана по карточке квартиры.</p>';
+ return '<div class="rooms lvRooms"><div class="roomList">'+rows+'</div><div class="lvPlan"><img src="lavrushinsky/plan06.svg" alt="План квартиры с мебелью">'+pins+'</div><div id="roomView"></div></div><p class="note">Выберите номер на плане или название помещения. Площади приведены по экспликации застройщика. Общая площадь указана по карточке квартиры.</p>';
 }
 function linkView(tag){
- return '<a class="lvRoomLink" data-tour href="lavrushinsky/tour.html?v=5#'+encodeURIComponent(tag)+'">Открыть в 3D　↗</a>';
+ return '<a class="lvRoomLink" data-tour href="lavrushinsky/tour.html?v=6#'+encodeURIComponent(tag)+'">Открыть в 3D　↗</a>';
 }
 
 function showRoom(i){
@@ -163,7 +163,7 @@ function render(){
  </section>
  <section class="frame overview" id="project">
   <div class="aside">${tag('О проекте')}<div class="facts">${[['Объект',p.place],['Город',p.city],['Площадь',p.area?p.area+' м²':''],['Формат',p.status],['Год',p.year]].filter(a=>a[1]).map(([a,b])=>'<div><span>'+a+'</span><span>'+esc(b)+'</span></div>').join('')}</div></div>
-  <div class="story"><h2>${esc(p.intro)}</h2><p>${esc(p.description)}</p>${p.id==='lavrushinsky'?'<p class="lvSource">Интерьерные визуализации созданы с помощью ИИ по ракурсам 3D-модели. Детали отделки могут отличаться от модели. Геометрия основана на плане застройщика, обмеров квартиры пока нет. Направление вида можно сверить в разделе «Виды из окон» <a href="https://www.sminex.com/podbor-nedvizhimosti/lavrushinskiy-kvartira-119-000007709" target="_blank" rel="noopener noreferrer">на сайте застройщика</a>.</p>':''}</div>
+  <div class="story"><h2>${esc(p.intro)}</h2><p>${esc(p.description)}</p>${p.id==='lavrushinsky'?'<p class="lvSource">Интерьерные визуализации созданы с помощью ИИ по ракурсам 3D-модели. Детали отделки могут отличаться от модели. Геометрия основана на плане застройщика, обмеров квартиры пока нет. Виды Москвы и двора воссозданы приблизительно. Направление можно сверить в разделе «Виды из окон» <a href="https://www.sminex.com/podbor-nedvizhimosti/lavrushinskiy-kvartira-119-000007709" target="_blank" rel="noopener noreferrer">на сайте застройщика</a>.</p>':''}</div>
  </section>
  ${p.decisions.length?`<section class="frame solutions" id="solutions">
    <button id="reasonPhoto" class="picture" aria-label="Увеличить изображение"></button>
@@ -173,7 +173,7 @@ function render(){
  ${p.plan?`<section class="layout" id="layout"><div class="frame">
    <div class="layoutHead">${tag('Планировка')}<h2>${p.plan==='granat'?'Семь помещений':'План проекта'}</h2></div>
    ${p.id==='lavrushinsky'?lavLayout():p.plan==='granat'?`<div class="rooms"><div class="roomList">${p.rooms.map(([name,area],i)=>'<button data-room="'+i+'"><small>'+n(i)+'</small>'+esc(name)+'<span>'+esc(area)+' м²</span></button>').join('')}</div>${drawPlan()}<div id="roomView"></div></div><p class="note">Выберите помещение на схеме или в списке. Площади комнат указаны по плану. Общая площадь взята с титульного листа проекта.</p>`:`<button class="customPlan" data-enlarge>${img({src:p.plan,alt:'Планировка'})}</button>`}
-   ${p.tour?`<div class="walk"><h3>Прогуляйтесь по ${p.type==='Квартира'?'квартире':'интерьеру'}</h3>${p.id==='lavrushinsky'?'<div class="lvSwitch">'+tourButton('pill dark')+'<a href="lavrushinsky/360.html?v=5" data-tour target="_blank" rel="noopener">Панорамы 360°</a><button type="button" class="viewModel" data-model="0">Виды 3D-модели (31)</button></div>':tourButton('pill dark')}</div>`:''}
+   ${p.tour?`<div class="walk"><h3>Прогуляйтесь по ${p.type==='Квартира'?'квартире':'интерьеру'}</h3>${p.id==='lavrushinsky'?'<div class="lvSwitch">'+tourButton('pill dark')+'<a href="lavrushinsky/360.html?v=6" data-tour target="_blank" rel="noopener">Панорамы 360°</a><button type="button" class="viewModel" data-model="0">Виды 3D-модели (31)</button></div>':tourButton('pill dark')}</div>`:''}
   </div></section>`:''}
  <section class="frame gallery" id="gallery">
   <div class="heading"><h2>${p.modelViews?'Визуализации':'Галерея проекта'}</h2><button data-img="0">Смотреть все (${p.photos.length}) ${icon('diag')}</button></div>
@@ -204,7 +204,8 @@ function gallery(i,model=pop.open&&modelMode){
  }
  pop.querySelector('figure').innerHTML=img(photo,false)+'<figcaption>'+(modelMode?'3D-модель · ':'')+esc(photo.alt)+'</figcaption>';
  if(p.modelViews&&!modelMode)pop.querySelector('figcaption').insertAdjacentHTML('beforeend','　<a class="lvCaption" target="_blank" rel="noopener" href="'+esc(photo.src)+'">Полный размер ↗</a>');
- if(p.id==='lavrushinsky'&&photo.view)pop.querySelector('figcaption').insertAdjacentHTML('beforeend','　<a class="lvCaption" href="lavrushinsky/360.html?v=5#'+encodeURIComponent(photo.view)+'" target="_blank" rel="noopener">Осмотреть в 360° ↗</a>');
+ if(p.id==='lavrushinsky'&&photo.view)pop.querySelector('figcaption').insertAdjacentHTML('beforeend','　<a class="lvCaption" href="lavrushinsky/360.html?v=6#'+encodeURIComponent(photo.view)+'" target="_blank" rel="noopener">Осмотреть в 360° ↗</a>');
+ if(p.id==='lavrushinsky'&&!modelMode&&[2,14,17,21].includes(fullIndex))pop.querySelector('figcaption').insertAdjacentHTML('beforeend','　<a class="lvCaption" href="lavrushinsky/detail/sensor.webp" target="_blank" rel="noopener">Смеситель крупно ↗</a>');
  pop.querySelector('.controls span').textContent=n(fullIndex)+' / '+n(shots.length-1);
 }
 function list(){
@@ -266,7 +267,7 @@ function swipe(el,fn){
     });
     parent.postMessage('portfolio-preview',location.origin);
    });
-  }else book=await fetch('catalog.json?v=lv05',{cache:'no-cache'}).then(r=>r.json());
+  }else book=await fetch('catalog.json?v=lv06',{cache:'no-cache'}).then(r=>r.json());
   render();
   if(preview)$('.brand').href='?preview=1';
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});

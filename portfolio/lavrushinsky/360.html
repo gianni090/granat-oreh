@@ -296,7 +296,7 @@ function jump(i,preserve=false){
  curr=i;s.selectedIndex=base(i);
  const [name,pitch,tag]=rooms[curr];
  statusBar.hidden=false;el('retry').hidden=true;change.hidden=true;
- const pic=new Image();pic.src='pictures/v'+String(i).padStart(2,'0')+'.webp?v=5';
+ const pic=new Image();pic.src='pictures/v'+String(i).padStart(2,'0')+'.webp?v=6';
  pic.decode().then(()=>{
  if(stamp!==mark)return;
  if(pic.width!==3*sw||pic.height!==2*sw)throw Error('Размер изображения');

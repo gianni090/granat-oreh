@@ -237,7 +237,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="switch" hidden></button><nav><button id="prev" aria-label="Предыдущий ракурс">←</button><button id="reset" aria-label="Исходный ракурс">⟳</button><button id="spin" aria-pressed="false">▶ Автотур</button><button id="next" aria-label="Следующий ракурс">→</button></nav></footer>
 <div id="hint" role="status">Загружаем панораму…</div><button id="retry" hidden>Повторить загрузку</button><div id="status"></div>
 <script>
-const rooms=[["Гостиная", -7.22, "living"], ["Столовая", -7.79, "dining"], ["Кухня", -3.84, "kitchen"], ["Медиазона", 0.8, "panel"], ["Гостевой санузел", -9.17, "guest"], ["Гардеробная у входа", -8.82, "coats"], ["Прихожая", -12.61, "entrance"], ["Коридор", -3.5, "hall"], ["Первая детская", -9.0, "botany"], ["Гардеробная первой детской", -5.16, "wardrobe1"], ["Ванная первой детской", -18.33, "bath1"], ["Вторая детская", -10.31, "wave"], ["Гардеробная второй детской", -6.07, "wardrobe2"], ["Душевая второй детской", -14.04, "bath2"], ["Спальня родителей", -9.34, "suite"], ["Гардеробная родителей", -4.58, "wardrobe"], ["Ванная родителей", -12.15, "bath"], ["Балкон у столовой", -10.31, "terrace"], ["Балкон у спальни", -7.79, "sunset"], ["Постирочная", -22.35, "utility"], ["Хранение у входа", -22.46, "backpacks"], ["Рабочее место в первой детской", -14.9, "study1"], ["Рабочее место во второй детской", -14.9, "study2"], ["Винный шкаф", -42.4, "wine"], ["Техника на кухне", -21.77, "appliances"], ["Медиазона · экран", 0.8, "tv"], ["Постирочная · шкаф", -22.35, "closed"], ["Гостиная · вечер", -7.22, "evening"]];
+const rooms=[["Гостиная", -7.22, "living"], ["Столовая", -7.79, "dining"], ["Кухня", -3.84, "kitchen"], ["Медиазона", 0.8, "panel"], ["Гостевой санузел", -9.17, "guest"], ["Гардеробная у входа", -8.82, "coats"], ["Прихожая", -12.61, "entrance"], ["Коридор", -3.5, "hall"], ["Первая детская", -9.0, "botany"], ["Гардеробная первой детской", -5.16, "wardrobe1"], ["Ванная первой детской", -18.33, "bath1"], ["Вторая детская", -10.31, "wave"], ["Гардеробная второй детской", -6.07, "wardrobe2"], ["Душевая второй детской", -14.04, "bath2"], ["Спальня родителей", -9.34, "suite"], ["Гардеробная родителей", -4.58, "wardrobe"], ["Ванная родителей", -12.15, "bath"], ["Балкон у столовой", -10.31, "terrace"], ["Балкон у спальни", -7.79, "sunset"], ["Постирочная", -22.35, "utility"], ["Хранение у входа", -22.46, "backpacks"], ["Рабочее место в первой детской", -14.9, "study1"], ["Рабочее место во второй детской", -14.9, "study2"], ["Винный шкаф", -42.4, "wine"], ["Техника на кухне", -21.77, "appliances"], ["Медиазона · экран", 0.8, "tv"], ["Постирочная · шкаф", -22.35, "closed"], ["Гостиная · вечер", -7.22, "evening"],["Сервировка",-34.38,"setting"]];
 const el=k=>document.getElementById(k),v=el('view'),c=el('cube'),s=el('rooms');
 let curr=0,yaw=0,tilt=0,f,drag=null,stamp=0;
 const ctx=c.getContext('2d',{alpha:false}),scratch=document.createElement('canvas'),sw=1536;
@@ -250,8 +250,8 @@ function lerp(x,y,w){
 }
 function paint(moving){
  if(!data)return;
- const scale=Math.min(devicePixelRatio||1,2,Math.sqrt((moving?600000:4000000)/(innerWidth*innerHeight)));
- const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale),d=f*scale;
+ const scale=Math.min(devicePixelRatio||1,2.7,Math.sqrt((moving?1050000:5900000)/(innerWidth*innerHeight)));
+ const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale)),d=f*scale;
  if(c.width!==w||c.height!==h||!frame){c.width=w;c.height=h;frame=ctx.createImageData(w,h)}
  const out=new Uint32Array(frame.data.buffer),a=yaw*Math.PI/180,b=tilt*Math.PI/180,
  ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
@@ -267,7 +267,7 @@ function paint(moving){
    else{k=y>0?4:5;u=x;v=y>0?z:-z;r=768/ay}
    const tx=Math.max(0,Math.min(1534.999,767.5+u*r)),ty=Math.max(0,Math.min(1534.999,767.5+v*r));
    const row=ty|0,col=tx|0,idx=row*1536+col,dats=data[k];
-   if(moving){out[pos++]=dats[idx];continue}
+   if(moving){out[pos++]=dats[idx+((tx-col)>.5?1:0)+((ty-row)>.5?1536:0)];continue}
    const xw=(tx-col)*256|0,yw=(ty-row)*256|0;
    const a0=dats[idx],a1=dats[idx+1],a2=dats[idx+1536],a3=dats[idx+1537];
    const p0=lerp(a0,a1,xw),p1=lerp(a2,a3,xw);
@@ -282,12 +282,12 @@ function draw(){
 }
 let zoom=1,playing=false,interval,shown=-1,delay,run=0;
 function size(){f=Math.round(Math.max(innerWidth,innerHeight)*.585*zoom);draw()}
-function reset(){yaw=0;tilt=rooms[curr][1];zoom=1;size()}
+function reset(){yaw=0;tilt=rooms[curr][1];zoom=curr===28?1.67:1;size()}
 function hide(){el('hint').style.opacity=0}
 const spin=el('spin'),change=el('switch'),statusBar=el('status');
-const variants={0:[27,'Вечерний свет'],27:[0,'Дневной свет'],3:[25,'Открыть панно'],25:[3,'Закрыть панно'],19:[26,'Закрыть шкаф'],26:[19,'Открыть шкаф']};
-const order=[0,1,2,24,23,3,25,17,6,5,20,4,7,9,8,21,10,12,11,22,13,15,14,18,16,26,19,27];
-const base=i=>i===27?0:i===26?19:i===25?3:i;
+const variants={1:[28,'Сервировка'],28:[1,'Вся столовая'],0:[27,'Вечерний свет'],27:[0,'Дневной свет'],3:[25,'Открыть панно'],25:[3,'Закрыть панно'],19:[26,'Закрыть шкаф'],26:[19,'Открыть шкаф']};
+const order=[0,1,28,2,24,23,3,25,17,6,5,20,4,7,9,8,21,10,12,11,22,13,15,14,18,16,26,19,27];
+const base=i=>i===28?25:i===27?0:i===26?19:i===25?3:i;
 function stop(){playing=false;clearTimeout(interval);spin.textContent='▶ Автотур';spin.setAttribute('aria-pressed','false')}
 function later(){clearTimeout(interval);if(playing)interval=setTimeout(()=>{if(++run===order.length){stop();return}jump(order[run])},4600)}
 spin.onclick=()=>{if(playing){stop();return}playing=true;spin.textContent='Ⅱ Пауза';spin.setAttribute('aria-pressed','true');hide();run=0;jump(order[0])};
@@ -296,7 +296,7 @@ function jump(i,preserve=false){
  curr=i;s.selectedIndex=base(i);
  const [name,pitch,tag]=rooms[curr];
  statusBar.hidden=false;el('retry').hidden=true;change.hidden=true;
- const pic=new Image();pic.src='pictures/v'+String(i).padStart(2,'0')+'.webp?v=6';
+ const pic=new Image();pic.src='pictures/v'+String(i).padStart(2,'0')+'.webp?v=7';
  pic.decode().then(()=>{
  if(stamp!==mark)return;
  if(pic.width!==3*sw||pic.height!==2*sw)throw Error('Размер изображения');
@@ -305,7 +305,7 @@ function jump(i,preserve=false){
  shown=i;
  if(!preserve)reset();else draw();
  el('room').textContent=name;
- el('count').textContent='Панорама 360°　/　'+String(base(i)+1).padStart(2,'0')+' из 25';
+ el('count').textContent='Панорама 360°　/　'+String(base(i)+1).padStart(2,'0')+' из 26';
  if(variants[i]){change.hidden=false;change.textContent=variants[i][1]}
  statusBar.hidden=true;
  try{history.replaceState(null,'','#'+tag)}catch{}
@@ -314,11 +314,11 @@ function jump(i,preserve=false){
  }).catch(()=>{if(mark!==stamp)return;stop();clearTimeout(delay);statusBar.hidden=true;el('hint').textContent='Не удалось загрузить панораму';el('hint').style.opacity=1;el('retry').hidden=false})
 }
 el('retry').onclick=()=>jump(curr);
-change.onclick=()=>{stop();hide();jump(variants[curr][0],true)};
-function step(n){stop();hide();jump((base(curr)+n+25)%25)}
+change.onclick=()=>{stop();hide();jump(variants[curr][0],curr!==1&&curr!==28)};
+function step(n){stop();hide();const i=(base(curr)+n+26)%26;jump(i===25?28:i)}
 function rotate(x,y){hide();yaw+=x;tilt=Math.max(-87,Math.min(87,tilt+y));draw()}
-rooms.slice(0,25).forEach(([n],i)=>s.add(new Option(String(i+1).padStart(2,'0')+'　'+n,i)));
-el('next').onclick=()=>step(1);el('prev').onclick=()=>step(-1);el('reset').onclick=()=>{stop();reset()};s.onchange=()=>{stop();hide();jump(+s.value);s.blur()};
+[...rooms.slice(0,25),rooms[28]].forEach(([n],i)=>s.add(new Option(String(i+1).padStart(2,'0')+'　'+n,i)));
+el('next').onclick=()=>step(1);el('prev').onclick=()=>step(-1);el('reset').onclick=()=>{stop();reset()};s.onchange=()=>{stop();hide();jump(+s.value===25?28:+s.value);s.blur()};
 const fingers=new Map(),length2=()=>{let [a,b]=Array.from(fingers.values());return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
 let spread=0;
 v.onpointerdown=e=>{hide();stop();v.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);drag=e;if(fingers.size>1)spread=length2()};

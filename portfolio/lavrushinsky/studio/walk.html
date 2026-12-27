@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Лаврушинский · 3D-прогулка 11 · Алёна Ильченко</title>
+<title>Лаврушинский · 3D-прогулка 11.1 · Алёна Ильченко</title>
 <meta name="description" content="Пройдите по всей квартире в ЖК «Лаврушинский» в Москве. Интерактивная 3D-концепция студии Алёны Ильченко.">
 <meta name="theme-color" content="#29211b">
 <style>
@@ -131,16 +131,46 @@ dialog::backdrop{background:#241b1799}
 #error{overflow:auto;gap:14px}#error a.review{background:#fffaf0;color:#422c25}#rooms a.review{color:inherit;text-decoration:underline;display:inline-flex} @media(max-height:420px){#error{padding:10px;gap:8px}#error button,#error a{padding:7px 16px}}
 #meter{position:fixed;right:var(--edge);top:calc(87px + env(safe-area-inset-top));padding:7px 12px;color:#fff;background:#251c1bde;border-radius:20px;pointer-events:none;font:12px monospace;z-index:5}
 #toggleMeter{border:1px solid currentColor;border-radius:20px;padding:8px 14px;margin:12px 0}
+/* Model tools share a single dock on mouse and touch screens. */
+body:not(.model) .onMap,#mapPhoto,.model footer>div:first-child,.model #rate,.model #light,
+.model #play,.flat #mapTilt,.flat #finish,.flat #floorMenu,.flat #help{display:none}
+body.model footer{display:flex;justify-content:center;left:6px;right:6px}
+body.model .tools{position:static;flex-direction:row;gap:1px;color:#fffaf0;background:#281e19eb;box-shadow:0 4px 18px #3a251820}
+body.model .tools button{padding:0 10px;height:42px}
+body.model .tools button:disabled{opacity:.42;cursor:default}
+body.model .tools :is(#mapMinus,#mapPlus){font:23px Arial,sans-serif}
+body.model #mapScale{font-variant-numeric:tabular-nums;font-size:13px;width:62px;padding:0}
+body.model #mapTilt{font-size:13px;width:74px;padding:0}
+body.model #mapEnter{bottom:calc(var(--edge) + env(safe-area-inset-bottom) + 60px);padding:11px 20px;width:max-content;max-width:92vw;color:#fffaf2;background:#722b3c}
+body.model .logo{color:#412c21;text-shadow:0 1px 5px #fffa}
+body.model header .pill{background:#281e19dc}
+body.model #modelLabel{display:inline}
+body.model .frame{background:none}
+body.model #toast{pointer-events:none}
+body.flat{background:rgb(242 236 222)}
+body.flat #scene{opacity:0}
+body.flat #mapPhoto{display:block;position:fixed;top:50%;left:50%;transform-origin:0 0;width:2048px;height:3584px;max-width:none;pointer-events:none}
+#error #fallbackModel{color:var(--ink);background:var(--cream)}
+@media(max-width:550px){
+ body.model .tools :is(#full,#help){display:none}
+ body.model .tools button{padding:0;min-width:36px;height:41px}
+ body.model #mapTilt{width:57px;font-size:12px}
+ body.model #mapScale{width:47px;font-size:12px}
+ body.model #mapLeft svg,body.model #mapRight svg{width:18px}
+}
+@media(max-width:380px){body.model .tools #fit{display:none}}
+@media(max-width:337px){body.model .tools button{min-width:32px}body.model #mapScale{width:41px}}
 </style></head>
 <body>
 <output id="meter" aria-live="off" hidden></output>
 <canvas id="scene" aria-label="Интерактивная 3D-модель интерьера. Для движения используйте клавиши WASD."></canvas>
+<img id="mapPhoto" draggable="false" alt="Вид сверху на квартиру с дубовой ёлочкой в холле">
 <div class="frame">
 <header>
 <button id="menu" class="logo" title="Открыть план" aria-label="Алёна Ильченко · План квартиры">__MARK__<span>Alena Ilchenko<small>Interior Design Studio</small></span></button>
 <nav class="pill" aria-label="Управление прогулкой">
 <button id="floorMenu" aria-label="План квартиры" class="solid">__plan__<span>План</span></button>
-<button id="model" title="Обзор квартиры" aria-label="Обзор квартиры" aria-pressed="false">__cube__<span class="collapse" id="modelLabel">Макет</span></button>
+<button id="model" title="Макет" aria-label="Макет" aria-pressed="false">__cube__<span class="collapse" id="modelLabel">Макет</span></button>
 <button id="play" aria-pressed="false" title="Автоматическая прогулка по всей квартире" aria-label="Автопрогулка">__play__<span>Автотур</span></button>
 <button id="light" title="Включить вечерний свет" aria-label="День и вечер" aria-pressed="false">__moon__<span class="collapse" id="lightLabel">Вечер</span></button>
 __ALBUM__
@@ -151,9 +181,16 @@ __ALBUM__
 <div id="journey" class="floater" hidden><span id="destination"></span><button id="stop" aria-label="Остановиться">__stop__</button></div>
 <button id="hint" class="floater"><span class="desk">Осмотр мышью · Ходьба WASD · Нажмите на пол, чтобы подойти</span><span class="touch">Потяните пальцем для осмотра. Двигайтесь джойстиком или коснитесь пола.</span><small>Кнопка 1× меняет скорость шага и автотура.</small></button>
 <div id="toast" class="floater" role="status" hidden></div>
+<button id="mapEnter" class="floater" hidden></button>
 <footer><div><div class="micro" id="meta"></div><h1 id="name">Лаврушинский</h1></div>
 <div class="tools">
-<button id="finish" hidden aria-label="Сменить покрытие коридора" title="Показать ёлочку в коридоре" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 4 22 12 12 20Z M7 8 17 16 M7 16 17 8"/></svg><span>Пол</span></button>
+<button id="mapMinus" class="onMap" aria-label="Уменьшить" title="Уменьшить">−</button>
+<button id="mapScale" class="onMap" aria-label="Показать макет целиком" title="Весь макет">100%</button>
+<button id="mapPlus" class="onMap" aria-label="Приблизить" title="Приблизить">+</button>
+<button id="mapLeft" class="onMap" aria-label="Повернуть влево на 90 градусов" title="Повернуть влево на 90°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v6h6M3.3 11a9 9 0 1 1 2.4 8"/></svg></button>
+<button id="mapRight" class="onMap" aria-label="Повернуть вправо на 90 градусов" title="Повернуть вправо на 90°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5v6h-6M20.7 11a9 9 0 1 0-2.4 8"/></svg></button>
+<button id="mapTilt" class="onMap">Сверху</button>
+<button id="finish" hidden aria-label="Дубовая ёлочка в коридоре" title="Уложить плитку в коридоре" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 4 22 12 12 20Z M7 8 17 16 M7 16 17 8"/></svg><span>Пол</span></button>
 <button id="rate" title="Скорость ходьбы и автотура" aria-label="Изменить скорость ходьбы">1×</button>
 <button id="help" title="Управление" aria-label="Управление">__help__</button>
 <button id="fit" title="Сбросить приближение" aria-label="Сбросить приближение">__fit__</button>
@@ -165,13 +202,13 @@ __ALBUM__
 <div class="modes"><button id="jump" data-mode="jump" aria-pressed="true">Сразу в комнату</button><button id="walk" data-mode="walk" aria-pressed="false">Дойти пешком</button></div>
 <div class="grid"><div id="pins"><img src="data:image/png;base64,__PLAN__" alt="Мебельный план квартиры"></div><div id="list"></div></div>
 <h3>Другие точки обзора</h3><div id="views"></div>
-<p>Выберите номер на плане или название комнаты. Потяните экран, чтобы осмотреться. Приближайте детали колёсиком или двумя пальцами. В режиме «Макет» можно поворачивать квартиру и выбирать помещения.</p>
+<p>Выберите номер на плане или название комнаты. Потяните экран, чтобы осмотреться. Приближайте детали колёсиком или двумя пальцами. В «Макете» перетаскивайте квартиру одним пальцем или мышью. Колёсико и два пальца приближают выбранный участок. Стрелки на панели поворачивают макет на 90°. Нажмите на процент, чтобы вернуть всю квартиру в кадр. Для перехода нажмите на комнату, затем «Войти».</p>
 <p>Удерживайте Shift для ускорения. На клавиатуре WASD отвечает за ходьбу, стрелки влево и вправо за поворот, M открывает план, L меняет свет, E показывает детали обеденного стола или открывает постирочную. R сбрасывает приближение. Esc останавливает автотур.</p>
 <button id="toggleMeter" aria-pressed="false">Показать FPS</button>
-<h3>О проекте · Web 11</h3>__REVIEW__
-<p>Москва, ЖК «Лаврушинский». Эскизная модель студии Алёны Ильченко по плану застройщика. Площади даны по экспликации. Панорама Москвы приблизительная. В прихожей, коридоре и режиме «Макет» кнопка с ромбом меняет покрытие коридора. Входной ковёр из камня остаётся на месте. Альбом II показывает концепцию, детализация модели отличается. Открывание дверей и техники показано условно. Размеры, отделка и мебель уточняются.</p></div></dialog>
+<h3>О проекте · Web 11.1</h3>__REVIEW__
+<p>Москва, ЖК «Лаврушинский». Эскизная модель студии Алёны Ильченко по плану застройщика. Площади даны по экспликации. Панорама Москвы приблизительная. У входной двери и в прихожей — плитка с кругами. В холле к детским и спальне родителей — дубовая ёлочка. Кнопка с ромбом позволяет сравнить покрытия холла. Альбом II показывает концепцию, детализация модели отличается. Открывание дверей и техники показано условно. Размеры, отделка и мебель уточняются.</p></div></dialog>
 <section id="loading"><div class="micro">Alena Ilchenko &nbsp; / &nbsp; Interior Design Studio</div><h1>Лаврушинский</h1><progress id="progress" max="1" value=".06"></progress><p>Загружаем квартиру в 3D</p></section>
-<section id="error" hidden><h2>3D-просмотр приостановлен</h2><p id="reason"></p>__REVIEW__<button onclick="location.reload()">Перезагрузить</button>__BACK__</section>
+<section id="error" hidden><h2>3D-просмотр приостановлен</h2><p id="reason"></p><button id="fallbackModel">Открыть макет сверху</button>__REVIEW__<button onclick="location.reload()">Перезагрузить</button>__BACK__</section>
 <noscript>Включите JavaScript в браузере для 3D-прогулки.</noscript>
 <script>
 __CODE__

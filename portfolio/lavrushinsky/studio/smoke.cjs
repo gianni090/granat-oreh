@@ -1,9 +1,10 @@
 const fs=require('fs'),assert=require('assert');
-const h=fs.readFileSync('LV119_3D_11.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
-const el=()=>({classList:{toggle(){}},dataset:{},style:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false;this.onclose?.()},append(){},querySelectorAll(){return[]},getContext(){return new Proxy({},{get:()=>()=>{}})}});
+const h=fs.readFileSync('LV119_3D_11_1.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
+const el=()=>({classList:{toggle(){},add(){},remove(){}},dataset:{},style:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false;this.onclose?.()},append(){},querySelectorAll(){return[]},getContext(){return new Proxy({},{get:()=>()=>{}})}});
 const ids=new Map(Array.from(h.split('<script>')[0].matchAll(/ id="(.*?)"/g),v=>[v[1],el()]));
 for(const m of h.matchAll(/id="(view\d+)">([^<]+)<\/script>/g))ids.get(m[1]).textContent=m[2];
 const document={body:el(),getElementById(id){assert(ids.has(id),id);return ids.get(id)},createElement:el,addEventListener(){}};
+let innerWidth=1440,innerHeight=900;
 const window={addEventListener(){}},location={hash:''},history={replaceState(a,b,h){location.hash=h}},clearTimeout=()=>{},matchMedia=()=>({matches:false}),setTimeout=()=>0;
 const test=`
 (async()=>{
@@ -29,8 +30,70 @@ const test=`
   showFrame(i); assert(imageHolder.src.length>12000);$('goToView').onclick();
   assert.equal(roomAt(S.x,S.y),lvFrames[i][0])
  }
- jump(7);ui();$("finish").onclick();assert.equal(S.hallOak,1);$("finish").onclick();assert.equal(S.hallOak,0);$("light").onclick();assert(!dark);
- $('model').onclick();assert(S.model);$('model').onclick();assert(!S.model);
+ jump(7);ui();assert.equal(S.hallOak,1);$("finish").onclick();assert.equal(S.hallOak,0);$("finish").onclick();assert.equal(S.hallOak,1);$("light").onclick();assert(!dark);
+ // Map interaction validation in CSS pixels, independent of resolution.
+ canvas.setPointerCapture=()=>{};
+ const point=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,button:0});
+ const wheel=(clientX,clientY,deltaY,deltaMode=0)=>canvas.onwheel({clientX,clientY,deltaY,deltaMode,preventDefault(){}});
+ const same=(a,b)=>assert(dist(a,b)<1e-8,JSON.stringify([a,b]));
+ const pose=()=>[S.a,S.b,S.zoom,S.mapX,S.mapY];
+ const startAt=[S.x,S.y,S.a,S.b,S.zoom];
+ for(const [w,h] of [[1440,900],[390,844],[844,390],[320,640]]){
+  innerWidth=w;innerHeight=h;
+  const x=w/2,y=h/2;
+  keys.add('KeyW');padX=1;panTarget=[2,1];zoomTarget=2;
+  $('model').onclick();assert(S.model);const initial=pose();
+  for(let i=0;i<80;i++){manual(1/40);routeStep(1/40)}
+  assert.deepStrictEqual(pose(),initial);
+  for(let k=0;k<4;k++){
+   const [px,py]=[x+38,y-17];
+   const p=modelPoint(px,py);
+   const before=[S.a,S.b];
+   wheel(px,py,-120);assert(S.zoom>1);same(modelPoint(px,py),p);
+   const [lx,ly]=modelLens(S,w,h),dx=p[0]-S.mapX,dy=p[1]-S.mapY;
+   same([x*(1+lx*(dx*cos(S.a)+dy*sin(S.a))),y*(1-ly*sin(S.b)*(-dx*sin(S.a)+dy*cos(S.a)))],[px,py]);
+   wheel(px,py,120);same(modelPoint(px,py),p);
+   canvas.onpointerdown(point(1,x,y));const pick=modelPoint(x,y);
+   canvas.onpointermove(point(1,x+20,y+18));same(modelPoint(x+20,y+18),pick);
+   canvas.onpointerup(point(1,x+20,y+18));assert(S.model&&$('mapEnter').hidden);
+   same([S.a,S.b],before);
+   const saved=pose();
+   for(let i=0;i<60;i++)manual(1/60);
+   assert.deepStrictEqual(pose(),saved);
+   $('mapLeft').onclick();assert(Math.abs(S.zoom-1)<1e-8);same([S.mapX,S.mapY],saved.slice(3));
+  }
+  $('mapScale').onclick();assert.deepStrictEqual(pose(),initial);
+  const mid=modelPoint(x,y);
+  canvas.onpointerdown(point(8,x-40,y));canvas.onpointerdown(point(9,x+40,y));
+  canvas.onpointermove(point(8,x-70,y+9));canvas.onpointermove(point(9,x+90,y+9));
+  assert.equal(S.zoom,2);same(modelPoint(x+10,y+9),mid);
+  const pinched=pose();
+  canvas.onpointerup(point(8,x-70,y+9));canvas.onlostpointercapture(point(8,x-70,y+9));
+  assert.deepStrictEqual(pose(),pinched);
+  canvas.onpointermove(point(9,x+100,y+10));same(modelPoint(x+20,y+10),mid);
+  canvas.onpointerup(point(9,x+100,y+10));
+  assert(S.model&&$('mapEnter').hidden);
+  $('mapTilt').onclick();assert.equal(S.b,-Math.PI/2);$('mapTilt').onclick();
+  for(let i=0;i<40;i++)wheel(x,y,-999,1);
+  assert.equal(S.zoom,8);for(let i=0;i<40;i++)wheel(x,y,333,2);
+  assert.equal(S.zoom,.8);
+  $('fit').onclick();assert.deepStrictEqual(pose(),initial);
+  $('mapPlus').onclick();assert.equal(S.zoom,1.25);
+  $('mapMinus').onclick();assert.equal(S.zoom,1);
+  canvas.onpointerdown(point(12,x,y));window.onblur();canvas.onpointermove(point(12,x+20,y+8));
+  canvas.onpointerup(point(12,x+20,y+8));assert.deepStrictEqual(pose(),initial);
+  $('model').onclick();assert(!S.model);
+  assert.deepStrictEqual([S.x,S.y,S.a,S.b,S.zoom],startAt)
+ }
+ $('model').onclick();
+ S.mapX=7.56;S.mapY=14.32;
+ const centre=point(22,innerWidth/2,innerHeight/2);
+ canvas.onpointerdown(centre);canvas.onpointerup(centre);
+ assert(S.model&&!$('mapEnter').hidden);
+ $('mapEnter').onclick();assert(!S.model);assert.equal(location.hash,'#hall');
+ assert.equal(S.hallOak,1);
+ console.log('Map checks passed: 4 viewports, 4 rotations, wheel, drag, pinch, hold, reset, room entry and walk restore');
+
  $('floorMenu').onclick();assert(dialog.open);$('dismiss').onclick();
  jump(0);$('play').onclick();assert(auto>=0);$('stop').onclick();
  const stick=$('stick');

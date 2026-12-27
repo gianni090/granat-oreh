@@ -61,7 +61,7 @@ def view(cam,right,up,fwd,lens,dusk,mirrorplane=[0]*4,clip=[0]*4,mode=0):
  for p in (sk,ma):
   gl.glUseProgram(p);floats(p,'eye',cam);floats(p,'rightV',right);floats(p,'upV',up);floats(p,'fwd',fwd);floats(p,'lens',lens,2);f(p,'dusk',dusk)
   if p==sk and not mode:gl.glDrawArrays(4,0,3)
- floats(ma,'palette',info['pal']);floats(ma,'viewport',[W,H],2);floats(ma,'clipper',clip,4);floats(ma,'mirrorPlane',mirrorplane,4);f(ma,'mapMode',mode);f(ma,'hallOak',float(os.environ.get('OAK','0')))
+ floats(ma,'palette',info['pal']);floats(ma,'viewport',[W,H],2);floats(ma,'clipper',clip,4);floats(ma,'mirrorPlane',mirrorplane,4);f(ma,'mapMode',mode);f(ma,'hallOak',float(os.environ.get('OAK','1')))
  shift=np.zeros((15,2),'f')
  if 'tv' in os.environ:shift[11:13,0]=[-1.194,1.194]
  if 'wash' in os.environ:shift[13:15,0]=[1,1]

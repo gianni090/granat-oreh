@@ -30,6 +30,7 @@ if '--mesh' in sys.argv:
 engine=txt('engine.js')
 route=txt('route.js').replace('__ROOMS__',dump(rooms))
 ctrl=txt('controller.js')
+model=txt('model.js')
 photos=json.loads(txt(root/'album.json'))
 pairs=[5,7,8,6,12,3,1,14,16,20,21,23,27,28,30,33,34,11,32,35,3,19,26,9,10,7]
 assert len(photos)==36 and len(pairs)==26
@@ -38,7 +39,7 @@ glsl={p.name:p.read_text() for p in Path('.').iterdir() if p.suffix in ('.vert',
 def page(online):
  html=txt('walk.html').replace('__ALBUM__','<button id="album" aria-label="Альбом II" title="Сравнить с альбомом">__album__<span class="collapse">Альбом II</span></button>').replace('__BACK__','<button id="fallbackGallery">Смотреть альбом</button>')
  link='compare11/' if online else 'LV119_Review_11.html'
- html=html.replace('__REVIEW__','<a class="review" href="'+link+'">Сравнить Web 10 и 11 ↗</a>')
+ html=html.replace('__REVIEW__','<a class="review" href="'+link+'">Архив · сравнить Web 10 и 11 ↗</a>')
  html=html.replace('<noscript>',txt('gallery.inc')+'<noscript>')
  html=html.replace('</style>',txt('gallery.css')+'\n'+'\n'.join('/* '+p.read_text()+' */' for p in (root/'fonts').glob('*.txt'))+'\n</style>')
  for i in icons:html=html.replace('__'+i+'__',ic(i))
@@ -54,11 +55,12 @@ def page(online):
   """+e[e.index('function unpack('):]
   e=e.replace("im.src='data:image/jpeg;base64,'+assets[k]","im.src=assets[k]")
   g=g.replace("'data:image/webp;base64,'+$('view'+page).textContent","'v09/album/'+pad(page+1)+'.webp'")
-  urls={k:v+'?v=11' for k,v in paths.items()}
+  urls={k:v+('?v=11.1' if k in ('nightMaps','roomMaps') else '?v=11') for k,v in paths.items()}
  else:
   urls={k:enc(web/v) for k,v in paths.items()}
   html=html.replace('<script>', ''.join('<script type="application/octet-stream" id="view%d">%s</script>'%(i,enc(web/('v09/album/%02d.webp'%(i+1)))) for i in range(36))+'<script>')
- js='\n'.join([e,route,ctrl,g,'start()']).replace('__INFO__',txt('scene.json')).replace('__ASSETS__',dump(urls)).replace('__SHADERS__',dump(glsl))
+ still='assets/plan111.webp' if online else 'data:image/webp;base64,'+enc(web/'assets/plan111.webp')
+ js='\n'.join([e,route,model,ctrl.replace('__PLAN_STILL__',still),g,'start()']).replace('__INFO__',txt('scene.json')).replace('__ASSETS__',dump(urls)).replace('__SHADERS__',dump(glsl))
  Path('check.cjs').write_text(js)
  run('node','--check','check.cjs')
  html=html.replace('__CODE__',js)
@@ -66,5 +68,5 @@ def page(online):
  return html
 dest=web/'tour.html'
 dest.write_text(page(True))
-if '--offline' in sys.argv:Path('LV119_3D_11.html').write_text(page(False))
+if '--offline' in sys.argv:Path('LV119_3D_11_1.html').write_text(page(False))
 print('Built', dest.resolve())

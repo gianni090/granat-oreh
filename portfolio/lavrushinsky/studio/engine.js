@@ -131,7 +131,7 @@ async function gpu(scene,lights){
  G.useProgram(main.p);G.uniform3fv(main.u('palette[0]'),new Float32Array(info.pal.flat()));
  const shifts=new Float32Array(30),zero=[0,0,0,0];
  const chunks=info.ranges.map(([a,s,l,x,y,z,X,Y,Z])=>({a,s,l,c:[(x+X)/2,(y+Y)/2,(z+Z)/2],r:(z<.03&&Z>2.32?1.08:.18)+hypot(X-x,Y-y,Z-z)*.5}));
- let currentHall=0;function render(cam,right,up,forward,lens,dusk,model,plane,clip,w,h){
+ let currentHall=1;function render(cam,right,up,forward,lens,dusk,model,plane,clip,w,h){
   G.viewport(0,0,w,h);G.clearColor(.949,.932,.892,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
   for(let prog of [sky,main]){
    if(model&&prog===sky)continue;
@@ -141,8 +141,11 @@ async function gpu(scene,lights){
   }
   G.uniform2fv(main.u('shift[0]'),shifts);G.uniform1f(main.u('hallOak'),currentHall);G.uniform4fv(main.u('mirrorPlane'),plane);G.uniform4fv(main.u('clipper'),clip);G.uniform2f(main.u('viewport'),w,h);G.uniform1f(main.u('mapMode'),model?1:0);
   const items=chunks.filter(o=>{
-   if(model)return true;
    const d=o.c.map((q,j)=>q-cam[j]),z=dot(d,forward);
+   if(model){
+    o.z=z;
+    return Math.abs(dot(d,right))<=1/lens[0]+o.r&&Math.abs(dot(d,up))<=1/lens[1]+o.r
+   }
    if(z<-o.r)return false;
    if(dot(o.c,clip)+clip[3]<-o.r)return false;
    if(Math.abs(dot(d,right))*lens[0]>z+o.r*hypot(1,lens[0])||Math.abs(dot(d,up))*lens[1]>z+o.r*hypot(1,lens[1]))return false;
@@ -159,7 +162,7 @@ async function gpu(scene,lights){
   G.depthMask(true);G.disable(G.BLEND)
  }
  const mirrorVec=(v,n,c=0)=>{let l=2*(dot(v,n)+c);return v.map((x,j)=>x-l*n[j])};
- return function draw(state){currentHall=state.hallOak||0;
+ return function draw(state){currentHall=state.hallOak??1;
   const w=canvas.width,h=canvas.height,{x,y,a,b,z,model,zoom,dusk,open,panel,wash}=state;
   let cam=[x,y,z],right=[cos(a),sin(a),0],up=[-sin(a)*sin(b),cos(a)*sin(b),cos(b)],forward=[sin(a)*cos(b),-cos(a)*cos(b),sin(b)];
   let lens=[zoom*clamp(h/w*1.6,.91,1.48),0];lens[1]=lens[0]*w/h;
@@ -167,9 +170,8 @@ async function gpu(scene,lights){
   shifts[22]=-1.194*panel;shifts[24]=1.194*panel;shifts[26]=shifts[28]=wash;
   let mirrorPlane=zero;
   if(model){
-   const hSpan=Math.abs(sin(a))*7.1+Math.abs(cos(a))*12.7,wSpan=Math.abs(cos(a))*7.1+Math.abs(sin(a))*12.7;
-   let sy=Math.max(wSpan*h/w,hSpan*Math.abs(sin(b))+1.35)*1.12/zoom;lens=[h/w/sy,1/sy];
-   cam=[4.84-forward[0]*22,10.45-forward[1]*22,1.2-forward[2]*22]
+   lens=modelLens(state,innerWidth,innerHeight);
+   cam=[state.mapX-forward[0]*22,state.mapY-forward[1]*22,-forward[2]*22]
   }else{
    const candidates=mirrors.map(m=>{let d=[m[4]-x,m[5]-y,0],l=hypot(...d),alignment=dot(d,forward)/l;return {m,l,score:alignment-l*.15,ok:l<4.2&&alignment>.14&&dot(cam,m)+m[3]>.03}}).filter(c=>c.ok).sort((a,b)=>b.score-a.score);
    if(candidates.length){

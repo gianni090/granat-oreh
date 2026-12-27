@@ -1,0 +1,15 @@
+#book[open]{background:#201c1a;color:#faf6f0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) 3vw max(10px,env(safe-area-inset-bottom))}
+#picture{width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+.bookbot,.booktop,.booktitle{display:flex;align-items:center;gap:14px}
+.booktop{justify-content:space-between;margin-bottom:6px}
+.bookbot{padding-top:10px;justify-content:center}
+#book button{color:inherit;border:1px solid #fff4;border-radius:35px;min-width:42px;height:42px;font-size:21px}
+#book button:hover{background:#ffffff19}
+.booktitle{min-width:min(36vw,460px);justify-content:center}
+#counter{font-size:12px;letter-spacing:1px;color:#dac4ab}
+#caption{font-size:clamp(20px,2.1vw,32px);font-family:CG,Georgia,serif}
+#book #goToView{font-size:14px;padding:0 20px}
+body:not(.ready) #goToView{display:none}
+@media(max-width:720px){.bookbot,.booktitle{gap:5px}.booktitle{flex:1;flex-direction:column;text-align:center}.bookbot{flex-wrap:wrap}#book #goToView{width:100%;margin-top:5px}#caption{font-size:18px}#book button{min-width:38px;height:38px}}
+@media(max-height:500px){#book[open]{padding:4px 8px}.bookbot{padding-top:3px}.booktop{margin:0}#book button{height:32px;min-width:34px}#book #goToView{width:auto;margin:0}}
+@media(max-width:385px){header .pill :is(button,a){padding:0 6px;min-width:32px}header{gap:3px}.logo svg{width:30px}}

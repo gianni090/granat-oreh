@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лаврушинский · 3D-прогулка 09 · Алёна Ильченко</title>
+<meta name="description" content="Пройдите по всей квартире в ЖК «Лаврушинский» в Москве. Интерактивная 3D-концепция студии Алёны Ильченко.">
+<meta name="theme-color" content="#29211b">
+<style>
+@font-face{font-family:CG;src:url(data:font/woff;base64,__CG__)}
+@font-face{font-family:Man;src:url(data:font/woff;base64,__MAN__)}
+*{box-sizing:border-box}
+:root{--ink:#322a21;--cream:#fcf9f1;--ruby:#762839;--side:clamp(20px,3.8vw,95px);--edge:clamp(22px,4.7vh,65px);--glass:#211b16a3;font:15px/1.48 Man,Arial,sans-serif;background:#27201c;color:var(--cream)}
+body,h1,h2,h3,p,button,dialog{margin:0;padding:0}
+body{overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button,a{border:0;text-decoration:none;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;transition:background .22s}
+button,a,.row,.pill,header,footer,.logo,.floater,#stick,.tools,#lights{display:flex;align-items:center;justify-content:center;gap:10px}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+svg{flex:none;width:21px;height:21px;pointer-events:none}
+[hidden]{display:none!important}
+#scene,.frame,#loading,#error{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+#scene{display:block;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+.frame{pointer-events:none;background:linear-gradient(180deg,#1d120b77,transparent 19%,transparent 73%,#1d120b88);display:none}
+.ready .frame{display:block}
+.frame button,.frame a,.pill,.tools,#stick,.floater{pointer-events:auto}
+header,footer{position:absolute;left:var(--side);right:var(--side);justify-content:space-between}
+header{top:max(env(safe-area-inset-top),var(--edge))}
+footer{bottom:calc(var(--edge) + env(safe-area-inset-bottom));align-items:flex-end}
+.logo{text-transform:uppercase;letter-spacing:.21em;font-size:15px;text-align:left;gap:14px;line-height:1.75;text-shadow:0 1px 5px #1a100a88}
+.logo small{display:block;font-size:.62em;letter-spacing:.31em}
+.logo svg{width:47px;height:47px}
+h1,h2,h3{font:400 clamp(38px,4.4vw,85px)/1.01 CG,Georgia,serif;letter-spacing:-.031em}
+#name{max-width:57vw;text-shadow:0 1px 10px #1d100855}
+#meta,.micro{text-transform:uppercase;font-size:11px;letter-spacing:.19em}
+#meta{margin-bottom:10px;text-shadow:0 1px 6px #000}
+.pill,.tools,.floater,#stick,#floor{background:var(--glass);border-radius:36px;border:1px solid #fff6;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pill,.tools{padding:4px;gap:1px}
+.pill button,.pill a,.tools button,.tools a{min-width:42px;height:41px;border-radius:33px;padding:0 16px;font-size:14px}
+.tools button{padding:0 11px}
+.pill .on,.pill [aria-pressed=true],.pill .solid{background:var(--cream);color:var(--ink)}
+#floor{position:absolute;right:var(--side);top:47%;transform:translateY(-50%);border-radius:15px;padding:0;width:clamp(106px,9vw,162px);aspect-ratio:447/581;overflow:hidden;background:#ece6dcdf}
+#floor img,#floor canvas,#pins img{position:absolute;inset:0;width:100%;height:100%}
+#floor img{opacity:.86}
+#floor canvas{z-index:2}
+.floater{position:absolute;transform:translateX(-50%);left:50%;padding:12px 20px;font-size:14px;text-align:center}
+#toast,#hint{bottom:calc(env(safe-area-inset-bottom) + var(--edge) + 108px);width:max-content;max-width:72vw}
+#hint{border-radius:14px;background:#1a1410c9;display:block;padding:15px 25px;line-height:1.72}
+#hint small{display:block;opacity:.78}
+#object{right:var(--side);left:auto;transform:none;bottom:calc(var(--edge) + env(safe-area-inset-bottom) + 76px);background:#fffaf0;color:var(--ink)}
+#journey{top:calc(var(--edge) + env(safe-area-inset-top) + 71px);gap:17px;padding:6px 6px 6px 20px;width:max-content;max-width:90vw}
+#stop{width:34px;height:34px;border-radius:50%;background:#fff3;flex:none}
+#toast{z-index:5;background:#221912ed}
+#stick{width:110px;height:110px;position:absolute;bottom:calc(var(--edge) + 110px + env(safe-area-inset-bottom));left:var(--side);border-radius:50%;touch-action:none;display:none;background:#221b143b;box-shadow:inset 0 0 0 9px #fff1}
+#nub{border:1px solid #fff9;background:#fff9;border-radius:50%;height:38%;width:38%;pointer-events:none}
+.touch{display:none}
+body.model #stick,body.model #floor,body.model #hint,body.model #object{display:none}
+body.model .frame{background:linear-gradient(#1d130d55,transparent 17%,transparent 78%,#1d130d72)}
+#loading,#error{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;background:#392c26;text-align:center;padding:35px;z-index:9}
+#loading{background:linear-gradient(#251e19a8,#251b18b5),url(data:image/webp;base64,__COVER__) center/cover}
+#loading h1{font-size:min(12vw,122px)}
+progress{width:210px;height:3px;accent-color:var(--cream);border:none}
+#error p{max-width:550px;user-select:text}
+#error button,#error a{border:1px solid #ffffff77;border-radius:32px;padding:12px 28px}
+dialog{background:var(--cream);color:var(--ink);width:100%;height:100%;max-width:none;max-height:none;overflow:auto;border:none;overscroll-behavior:contain}
+dialog::backdrop{background:#241b1799}
+.sheet{max-width:1360px;margin:0 auto;padding:0 var(--side) calc(40px + env(safe-area-inset-bottom))}
+.heading{justify-content:space-between;padding:24px 0;border-bottom:1px solid #d5cdbe;position:sticky;top:0;background:var(--cream);z-index:3}
+.heading h2{font-size:clamp(35px,4.2vw,65px)}
+#dismiss{width:44px;height:44px;flex-shrink:0;border-radius:100%;border:1px solid #b2a693}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin:22px 0 24px}
+#pins{position:relative;width:min(100%,52vh);aspect-ratio:447/581;justify-self:center;align-self:start;container-type:inline-size}
+#pins button{position:absolute;transform:translate(-50%,-50%);width:6.5%;aspect-ratio:1;border-radius:100%;font-size:clamp(10px,2.7cqw,17px);background:var(--ruby);color:white;border:1px solid #fff}
+#pins .current{outline:4px solid #be904677;background:#2c2420}
+#list button{width:100%;justify-content:flex-start;gap:15px;border-bottom:1px solid #dfd6cb;padding:clamp(5px,.75vh,11px) 2px;text-align:left}
+#list span{margin-left:auto;white-space:nowrap;font-size:13px}
+#list small{color:var(--ruby);letter-spacing:.06em}
+#list .current{background:#f0eadd}
+#views,.modes{display:flex;flex-wrap:wrap;gap:7px;margin:19px 0}
+#views button,.modes button{min-height:40px;padding:8px 18px;font-size:14px;border:1px solid #cbbba8;border-radius:35px}
+.modes [aria-pressed=true]{color:white;background:var(--ruby);border-color:var(--ruby)}
+.sheet p{font-size:13px;color:#786758;max-width:850px;line-height:1.67}
+.sheet h3{font-size:32px;margin-top:18px}
+@media(hover:hover){
+ .pill :is(button,a):hover,.tools :is(button,a):hover,#stop:hover{background:#fffaef;color:var(--ink)}
+ #list button:hover,#views button:hover,#dismiss:hover{background:#e8ddce}
+ #pins button:hover{background:#14120f}
+ #object:hover{background:#e3cda9}
+}
+@media(pointer:coarse),(max-width:750px){
+ #stick{display:flex}.touch{display:inline}.desk{display:none}
+}
+@media(max-width:1060px){.logo{font-size:13px}header .pill :is(button,a){padding:0 12px}.logo svg{width:38px}.tools button{padding:0 8px}#name{max-width:52vw}}
+@media(max-width:880px){
+ .logo span,header .pill .collapse,.tools span{display:none}
+ .logo{gap:0}
+ .grid{grid-template-columns:1fr;gap:17px}
+ #list button{min-height:43px}
+ .heading{padding:17px 0}
+ #pins{width:min(97%,49vh)}
+ #hint,#toast{max-width:60vw}
+}
+@media(max-width:650px){
+ :root{--side:16px;--edge:18px}
+ .logo svg{width:34px}
+ header .pill{gap:0;padding:3px}
+ header .pill :is(button,a){padding:0 10px;gap:6px;min-width:37px;font-size:13px}
+ header .pill svg{width:19px}
+ #floor{width:85px;top:calc(89px + env(safe-area-inset-top));transform:none;border-radius:10px}
+ #journey{left:16px;transform:none;top:calc(86px + env(safe-area-inset-top));max-width:calc(100vw - 130px);font-size:12px;padding-left:13px;gap:6px}
+ #stick{width:99px;height:99px;bottom:calc(105px + env(safe-area-inset-bottom))}
+ footer{display:block}
+ .tools{position:absolute;right:0;bottom:calc(96px + env(safe-area-inset-bottom));flex-direction:column}
+ .tools button,.tools a{padding:0;height:37px;min-width:37px}
+ #name{font-size:clamp(28px,7vw,39px);max-width:98vw}
+ #meta{font-size:9px;margin-bottom:6px}
+ #object{right:calc(var(--side) + 52px);bottom:calc(130px + env(safe-area-inset-bottom));max-width:calc(100vw - 198px);padding:10px 12px;font-size:12px}
+ #hint,#toast{bottom:43%;max-width:83vw;font-size:12px;padding:12px 15px}
+ .sheet{padding:0 20px 34px}
+ #views button,.modes button{padding:8px 12px;font-size:13px}
+}
+@media(max-width:390px){header .pill span{display:none}.pill button{min-width:40px!important}.tools button{height:34px}}
+@media(orientation:landscape) and (max-height:520px){
+ :root{--edge:10px;--side:16px}
+ #floor{display:none}#stick{height:82px;width:82px;bottom:83px}
+ #object{bottom:73px}#name{font-size:29px}#meta{font-size:9px;margin-bottom:4px}
+ #hint,#toast{bottom:32%;max-width:53vw}#journey{top:67px}#pins{width:min(85vw,74vh)}
+ .grid{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<canvas id="scene" aria-label="Интерактивная 3D-модель интерьера. Для движения используйте клавиши WASD."></canvas>
+<div class="frame">
+<header>
+<button id="menu" class="logo" title="Открыть план" aria-label="Алёна Ильченко · План квартиры">__MARK__<span>Alena Ilchenko<small>Interior Design Studio</small></span></button>
+<nav class="pill" aria-label="Управление прогулкой">
+<button id="floorMenu" aria-label="План квартиры" class="solid">__plan__<span>План</span></button>
+<button id="model" title="Обзор квартиры" aria-label="Обзор квартиры" aria-pressed="false">__cube__<span class="collapse" id="modelLabel">Макет</span></button>
+<button id="play" aria-pressed="false" title="Автоматическая прогулка по всей квартире" aria-label="Автопрогулка">__play__<span>Автотур</span></button>
+<button id="light" title="Включить вечерний свет" aria-label="День и вечер" aria-pressed="false">__moon__<span class="collapse" id="lightLabel">Вечер</span></button>
+__ALBUM__
+</nav></header>
+<button id="floor" title="План и маршруты" aria-label="Ваше положение на плане"><img src="data:image/png;base64,__PLAN__" alt=""><canvas id="mini" width="447" height="581"></canvas></button>
+<div id="stick" role="group" aria-label="Джойстик движения"><div id="nub"></div></div>
+<button id="object" class="floater" hidden></button>
+<div id="journey" class="floater" hidden><span id="destination"></span><button id="stop" aria-label="Остановиться">__stop__</button></div>
+<button id="hint" class="floater"><span class="desk">Осмотр мышью · Ходьба WASD · Нажмите на пол, чтобы подойти</span><span class="touch">Потяните пальцем для осмотра. Двигайтесь джойстиком или коснитесь пола.</span><small>План открывает все комнаты. Автотур проведёт по всей квартире.</small></button>
+<div id="toast" class="floater" role="status" hidden></div>
+<footer><div><div class="micro" id="meta"></div><h1 id="name">Лаврушинский</h1></div>
+<div class="tools">
+<button id="finish" hidden aria-label="Сменить покрытие коридора" title="Показать ёлочку в коридоре" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 4 22 12 12 20Z M7 8 17 16 M7 16 17 8"/></svg><span>Пол</span></button>
+<button id="help" title="Управление" aria-label="Управление">__help__</button>
+<button id="fit" title="Сбросить приближение" aria-label="Сбросить приближение">__fit__</button>
+<button id="full" title="Полный экран" aria-label="Полный экран">__full__</button>
+</div></footer>
+</div>
+<dialog id="rooms" aria-labelledby="apt"><div class="sheet">
+<div class="row heading"><h2 id="apt">Лаврушинский</h2><button id="dismiss" aria-label="Закрыть">__close__</button></div>
+<div class="modes"><button id="jump" data-mode="jump" aria-pressed="true">Сразу в комнату</button><button id="walk" data-mode="walk" aria-pressed="false">Дойти пешком</button></div>
+<div class="grid"><div id="pins"><img src="data:image/png;base64,__PLAN__" alt="Мебельный план квартиры"></div><div id="list"></div></div>
+<h3>Другие точки обзора</h3><div id="views"></div>
+<p>Выберите номер на плане или название комнаты. Потяните экран, чтобы осмотреться. Приближайте детали колёсиком или двумя пальцами. В режиме «Макет» можно поворачивать квартиру и выбирать помещения.</p>
+<p>На клавиатуре WASD отвечает за ходьбу, стрелки влево и вправо за поворот, M открывает план, L меняет свет, E показывает детали обеденного стола или открывает постирочную. R сбрасывает приближение. Esc останавливает автотур.</p>
+<h3>О проекте</h3>
+<p>Москва, ЖК «Лаврушинский». Эскизная модель студии Алёны Ильченко по плану застройщика. Площади даны по экспликации. Панорама Москвы приблизительная. В прихожей, коридоре и режиме «Макет» кнопка с ромбом меняет покрытие коридора. Входной ковёр из камня остаётся на месте. Альбом II показывает концепцию, детализация модели отличается. Открывание дверей и техники показано условно. Размеры, отделка и мебель уточняются.</p></div></dialog>
+<section id="loading"><div class="micro">Alena Ilchenko &nbsp; / &nbsp; Interior Design Studio</div><h1>Лаврушинский</h1><progress id="progress" max="1" value=".06"></progress><p>Загружаем квартиру в 3D</p></section>
+<section id="error" hidden><h2>3D-просмотр приостановлен</h2><p id="reason"></p><button onclick="location.reload()">Перезагрузить</button>__BACK__</section>
+<noscript>Включите JavaScript в браузере для 3D-прогулки.</noscript>
+<script>
+__CODE__
+</script>
+</body></html>

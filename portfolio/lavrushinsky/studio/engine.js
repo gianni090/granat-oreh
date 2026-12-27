@@ -56,11 +56,11 @@ async function gpu(scene,lights){
   return obj
  }
  G.pixelStorei(G.UNPACK_ALIGNMENT,1);
- const pics=await Promise.all(['art','botany','sky','veneer','fabric','toile','ornament','stone'].map(async k=>{let im=new Image();im.src='data:image/jpeg;base64,'+assets[k];await im.decode();return im}));
+ const pics=await Promise.all(['art','botany','sky','veneer','fabric','toile','ornament','stone','roomMaps'].map(async k=>{let im=new Image();im.src='data:image/jpeg;base64,'+assets[k];await im.decode();return im}));
  const aniso=G.getExtension('EXT_texture_filter_anisotropic');
  let fallback;
- ['art','botany','sky','veneer','fabric','toile','ornament','stone'].forEach((k,i)=>{
-  let tex=texture([0,7,2,8,9,10,11,12][i],k,T,G.CLAMP_TO_EDGE);
+ ['art','botany','sky','veneer','fabric','toile','ornament','stone','roomMaps'].forEach((k,i)=>{
+  let tex=texture([0,7,2,8,9,10,11,12,13][i],k,T,G.CLAMP_TO_EDGE);
   if(!i)fallback=tex;
   G.texImage2D(T,0,G.RGB,G.RGB,G.UNSIGNED_BYTE,pics[i]);G.generateMipmap(T);
   if(aniso)G.texParameterf(T,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,G.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
@@ -71,6 +71,7 @@ async function gpu(scene,lights){
  texture(3,'density',G.TEXTURE_3D);G.texImage3D(G.TEXTURE_3D,0,G.R8,...dims,0,G.RED,G.UNSIGNED_BYTE,scene.den);G.generateMipmap(G.TEXTURE_3D);
  texture(4,'lamps',G.TEXTURE_3D,G.CLAMP_TO_EDGE,false);
  G.texImage3D(G.TEXTURE_3D,0,G.RGBA8,144,256,40,0,G.RGBA,G.UNSIGNED_BYTE,lights);
+ G.useProgram(main.p);G.uniform1f(main.u('localSpec'),1);
  const sw=Math.min(4096,G.getParameter(G.MAX_TEXTURE_SIZE));
  let sunTex=texture(5,'shade',T,G.CLAMP_TO_EDGE,false);
  G.texImage2D(T,0,G.DEPTH_COMPONENT24,sw,sw/2,0,G.DEPTH_COMPONENT,G.UNSIGNED_INT,null);
@@ -97,7 +98,7 @@ async function gpu(scene,lights){
  sizeMirror(32,32);G.bindFramebuffer(G.FRAMEBUFFER,null);
  G.useProgram(main.p);G.uniform3fv(main.u('palette[0]'),new Float32Array(info.pal.flat()));
  const shifts=new Float32Array(30),zero=[0,0,0,0];
- const chunks=info.ranges.map(([a,s,l,x,y,z,X,Y,Z])=>({a,s,l,c:[(x+X)/2,(y+Y)/2,(z+Z)/2],r:.22+hypot(X-x,Y-y,Z-z)*.5}));
+ const chunks=info.ranges.map(([a,s,l,x,y,z,X,Y,Z])=>({a,s,l,c:[(x+X)/2,(y+Y)/2,(z+Z)/2],r:(z<.03&&Z>2.32?1.08:.18)+hypot(X-x,Y-y,Z-z)*.5}));
  let currentHall=0;function render(cam,right,up,forward,lens,dusk,model,plane,clip,w,h){
   G.viewport(0,0,w,h);G.clearColor(.949,.932,.892,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
   for(let prog of [sky,main]){

@@ -18,6 +18,7 @@ def rot(v,x,y,X,Y,theta,sc=1,z=0):
  return a
 for i,(l,g,name,mat,lo,hi) in enumerate(parts):
  a=raw[q:q+l];q+=l;x,y,z=(np.array(lo)+hi)*.5
+ if "pillow" in name.lower() or name=="Velvet cushion":continue
  if g in (7,14,15,18,43):continue
  if mat==35 and hi[2]<.032:continue
  if g==9 and name=='Cornice':continue
@@ -126,14 +127,6 @@ for a,b,c,d in [(-.38,-.35,11.38,7.88),(-.38,7.88,10.27,11.76),(-.38,11.76,8.27,
  bounds(35,a,b,c,d,-.017,0)
 # floor and wall decorations in entry
 box(3,8.19,10.405,.001,.012,2.52,.002)
-for x,y,w in [(8.142,13.32,2.77),(7.938,16.18,1.82)]:
- for z in [.38,2.95]:box(8,x,y,z,.04,w+.03,.03,.004)
- for s in [-1,1]:box(8,x,y+s*w*.5,1.665,.04,.03,2.57,.004)
-for x,y,l in [(8.137,13.35,3.0),(7.932,16.12,2.04),(7.09,11.51,2.71),(6.305,14.54,1.89)]:
- box(8,x,y,.09,.049,l,.112);box(55,x,y,.022,.051,l,.014)
- for z,w,h in [(.15,.062,.015),(.163,.054,.012)]:box(8,x,y,z,w,l,h,.003)
-for x,y,w,d in [(8.144,13.35,.052,3.0),(7.93,16.1,.052,2.04),(7.09,11.55,.052,2.86),(6.31,14.56,.052,1.9),(9.23,11.60,1.93,.052),(8.96,9.23,1.55,.052)]:
- for h,z,t in [(.14,3.26,0),(.04,3.17,.03),(.05,3.32,.08)]:box(8,x,y,z,w+t,d+t,h)
 first=len(pieces)
 # Entry: flush full-height mirror and fluted cheeks, everything beyond the swing
 box(8,9.15,11.603,.078,1.97,.063,.151)
@@ -315,6 +308,7 @@ for x in [6.368,7.37]:box(55,x,19.047,1.54,.014,.018,1.01)
 for x in [6.59,7.145]:box(49,x,19.27,2.224,.416,.35,.274,.006)
 exec(open('furniture.py').read())
 exec(open('joinery.py').read())
+exec(open('hall.py').read())
 # Combine indexed surfaces
 vox=np.zeros((80,512,288),'u1');block=np.zeros((512,288),'u1')
 draw=ctypes.CDLL('./voxel.so').draw;draw.argtypes=[ctypes.c_void_p]*3+[ctypes.c_int]*2;draw.restype=None
@@ -323,7 +317,7 @@ groups=defaultdict(list)
 for a,mat,gid,flags,seed in pieces:
  draw(vox.ctypes.data,block.ctypes.data,a.ctypes.data,len(a)//3,flags)
  lo=a[:,:3].min(0);hi=a[:,:3].max(0);mid=(lo+hi)*.5
- group=(int(mat in (20,51,37)),int(mid[1]//4),int(mid[0]//4)) if (hi-lo).max()<5 else (0,-2,-2)
+ group=(int(mat in (20,51,37)),int(mid[1]//2.45),int(mid[0]//2.45)) if (hi-lo).max()<5 else (0,-2,-2)
  buf=np.empty((len(a),12),'u1')
  buf[:,:6].view('<u2')[:]=np.round((a[:,:3]+3)*2400).clip(0,65535)
  buf[:,6:9]=np.round(a[:,3:6]*127+127).clip(0,254)

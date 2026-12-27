@@ -1,0 +1,30 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лаврушинский · Сравнение моделей 09 и 10</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#332c26;background:#f8f6f1;font:15px system-ui,Arial,sans-serif}main{max-width:1380px;margin:auto;padding:20px 4vw 28px}header,.row,.foot,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #d5ccbf;padding-bottom:15px}a{color:inherit;text-underline-offset:5px;text-decoration-color:#b9a58e}header b,small{font-size:11px;letter-spacing:2px;font-weight:500}header b{letter-spacing:2.8px}h1{font:normal clamp(27px,3vw,49px)/1.07 Georgia,serif;margin:15px 0}
+button{border:1px solid #bcae9c;background:none;color:inherit;border-radius:24px;padding:8px 14px;cursor:pointer;font:inherit}button:hover,button[aria-pressed=true]{background:#432427;color:white;border-color:#432427}
+nav button{height:39px;width:39px;font-size:20px;line-height:1;padding:0}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:8/5;width:min(100%,108vh);margin:auto;background:#ede7df;--split:32%}
+img,input,.labels{position:absolute;inset:0;width:100%;height:100%;user-select:none}img{object-fit:contain}#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+input{cursor:ew-resize;opacity:0;margin:0;touch-action:pan-y}#line{position:absolute;top:0;height:100%;left:var(--split);width:2px;background:#fff9f0;pointer-events:none}
+#line:after{content:'‹  ›';position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);border-radius:26px;background:#fff9f0;color:#4c382e;line-height:38px;width:38px;text-align:center;font-size:22px;box-shadow:0 2px 6px #0002}
+figure:focus-within{outline:2px solid #966939;outline-offset:3px}.labels{height:auto;bottom:auto;padding:14px;display:flex;justify-content:space-between;pointer-events:none}.labels span{color:white;background:#211a14b8;font-size:12px;padding:6px 12px;border-radius:22px}
+.foot{flex-wrap:wrap;margin:15px 0}.foot div{display:flex;gap:6px}p{color:#665b51;line-height:1.55;margin:.6em 0;max-width:76ch}#note{color:#352f27;font-size:17px}small{color:#786854}section{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #dad3c8;padding-top:16px;margin-top:18px}
+@media(max-width:650px){body{font-size:13px}header b{font-size:10px}main{padding-top:16px}nav{gap:6px}nav small{display:none}figure{width:100vw;margin:4px -4vw}header{font-size:12px}.foot{gap:9px}#note{font-size:15px}h1{font-size:24px}.labels{padding:8px}button{padding:7px 10px}}
+</style>
+<main><header><b>ALENA ILCHENKO</b><a href="../tour.html?v=10#hall" id="tour">Открыть прогулку ↗</a></header>
+<div class="row"><h1 id="title">Лаврушинский</h1><nav><small id="count"></small><button aria-label="Предыдущий кадр" id="prev">←</button><button aria-label="Следующий кадр" id="next">→</button></nav></div>
+<figure id="stage"><img id="new" alt="Web 10"><img id="old" alt="Web 09"><div class="labels"><span>09</span><span>10</span></div><div id="line"></div><input id="pos" type="range" min="0" max="100" step="0.5" value="32" aria-label="Доля предыдущей версии"></figure>
+<div class="foot"><div><button id="was">До</button><button id="split">Сравнить</button><button id="now">После</button></div><a id="zoom" href="b01.jpg" target="_blank" rel="noopener">Новый кадр в полном размере ↗</a></div>
+<p id="note"></p><p>Потяните разделитель. Слева версия 09, справа 10. Оба кадра рассчитаны из геометрии прогулки с одной позиции камеры. На телефоне удобнее развернуть экран горизонтально.</p><section id="views"></section>
+</main><script>
+const views=[['Коридор к гостиной','Рельефные панели огибают выступ стены. По пути к гостиной видны два бра из стекла и латуни.','hall'],['К спальням','Ореховый портал завершает перспективу. Пояс на стене проходит ниже картины.','hall'],['Подушки','Обратите внимание на кант, складки у швов и на то, как подушки опираются на сиденье.','living'],['Гостиная','Ворс и блики на обивке, основание дивана и отражения в синих столиках.','living'],['Стена с ТВ','Проверьте отражения на экране и разницу между полированным камнем и деревом.','panel'],['Кухня','Сравните металл, столешницу и отражения на полу островной зоны.','kitchen'],['Спальня','Наволочки и декоративные подушки получили разную форму и глубину складок.','suite'],['Вечерний свет','Тот же коридор после заката. Видно, как свет бра ложится на филёнки.','hall']];
+const $=s=>document.getElementById(s);let ix=0;
+function move(v){$('pos').value=v;$('stage').style.setProperty('--split',v+'%');$('line').hidden=(v==0||v==100);const [l,r]=document.querySelectorAll('.labels span');l.hidden=v<13;r.hidden=v>87}
+function show(i){ix=(i+8)%8;const file='0'+(ix+1)+'.jpg';$('old').src='a'+file;$('new').src='b'+file;$('zoom').href='b'+file;$('title').textContent=views[ix][0];$('count').textContent='0'+(ix+1)+' / 08';$('note').textContent=views[ix][1];$('tour').href='../tour.html?v=10#'+views[ix][2];[...$('views').children].forEach((el,k)=>el.setAttribute('aria-pressed',k===ix));location.hash=ix+1;}
+views.forEach((v,i)=>{const a=document.createElement('button');a.textContent=v[0];a.onclick=()=>show(i);$('views').appendChild(a)});
+$('pos').oninput=e=>move(e.target.value);$('was').onclick=()=>move(100);$('split').onclick=()=>move(50);$('now').onclick=()=>move(0);$('prev').onclick=()=>show(ix-1);$('next').onclick=()=>show(ix+1);
+window.onhashchange=()=>{let i=Number(location.hash.slice(1));if(i>=1&&i<=8&&Number.isInteger(i)&&i-1!==ix)show(i-1)};
+let start=Number(location.hash.slice(1));show(start>0&&start<=8&&Number.isInteger(start)?start-1:0);
+</script></html>

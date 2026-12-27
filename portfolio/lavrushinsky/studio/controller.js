@@ -1,4 +1,11 @@
 let lift=0,pace=0,throttle=0;
+const rates=[1,1.35,.72];
+let gait=0;
+function cycleRate(){
+ gait=(gait+1)%rates.length;
+ $('rate').textContent=['1×','1,35×','0,72×'][gait];
+ toast(['Обычный шаг','Быстрый шаг','Медленный осмотр'][gait])
+}
 let angular=0,glideX=0,glideY=0,glideYaw=0,panTarget=null,zoomTarget=null;
 let lastMini=0,renderMode=null;
 const viewScale=i=>i===25?1.45:([0,2,6,14].includes(i) ? .918:[3,4,10,13].includes(i) ? .84:1);
@@ -7,8 +14,8 @@ function resetInertia(){
 }
 function turnTo(a,dt){
  const diff=angle(S.a,a);
- const desired=clamp(diff*3.4,-1.02,1.02);
- angular+=clamp(desired-angular,-dt*3.7,dt*3.7);
+ const desired=clamp(diff*3.4,-1.34,1.34);
+ angular+=clamp(desired-angular,-dt*4.9,dt*4.9);
  S.a+=angular*dt
 }
 
@@ -71,9 +78,9 @@ function routeStep(dt){
   const heading=atan2(aim[0]-x,y-aim[1]),da=angle(S.a,heading);
   turnTo(heading,dt);
   S.b=mix(S.b,-.065,1-Math.exp(-dt*2.7));
-  const cap=auto>=0 ? .86:1.04;
-  const limit=Math.min(cap,Math.sqrt(Math.max(0,1.84*remain)),remain*3.7)*clamp(1.19-Math.abs(da)*.63,.02,1);
-  speed+=clamp(limit-speed,-dt*1.52,dt*1.05);
+  const cap=(auto>=0 ? 1.21:1.53)*rates[gait];
+  const limit=Math.min(cap,Math.sqrt(Math.max(0,3.2*remain)),remain*4.7)*clamp(1.19-Math.abs(da)*.63,.02,1);
+  speed+=clamp(limit-speed,-dt*2.9,dt*2.13);
   S.zoom=mix(S.zoom,1,1-Math.exp(-dt*2.85));
   let advance=Math.max(.00016,speed*dt);
   while(walk.length&&advance>0){
@@ -91,7 +98,7 @@ function routeStep(dt){
    setStopLink(goal);walk=null;angular=speed=0;
    if(goal===19)wash=1;else if(goal===16)wash=0;
    
-   if(auto<0)cancel();else rest=goal===3?4.6:2.9
+   if(auto<0)cancel();else rest=goal===3?3.75:2.18
   }
  }else if(auto>=0){
   rest-=dt;
@@ -161,7 +168,7 @@ function manual(dt){
  f=glideY;side=glideX;
  if(S.model){S.a+=(side+glideYaw)*dt;S.b=clamp(S.b-f*dt,-1.56,-.39);dirty=true;return}
  S.a+=glideYaw*dt;
- let delta=dt*(keys.has('ShiftLeft')?1.56:1.06)/Math.max(1,hypot(f,side));
+ let delta=dt*((keys.has('ShiftLeft')||keys.has('ShiftRight'))?2.36:1.5*rates[gait])/Math.max(1,hypot(f,side));
  const dx=(f*sin(S.a)+side*cos(S.a))*delta,dy=(-f*cos(S.a)+side*sin(S.a))*delta;
  let k=Math.max(1,Math.ceil(hypot(dx,dy)/.012));
  for(let j=0;j<k;j++){
@@ -175,15 +182,16 @@ function smooth(v,target,dt){
  dirty=true;return reduced?target:v+clamp(diff,-dt,dt)
 }
 function update(now){
- const dt=last?Math.min(.055,Math.max(0,(now-last)*.001)):1/60;last=now;
+ const dt=last?Math.min(.148,Math.max(0,(now-last)*.001)):1/60;last=now;
  if(!book.open&&!dialog.open&&!document.hidden){
-  manual(dt);routeStep(dt);
+  const n=Math.max(1,Math.ceil(dt/.025));
+  for(let i=0;i<n;i++){manual(dt/n);routeStep(dt/n)}
   if(S.y>20.44&&S.y<21.12&&S.x<5.61&&S.x>4.56)wash=0;
   S.dusk=smooth(S.dusk,dark,dt*.81);S.panel=smooth(S.panel,panel,dt*.67);S.wash=smooth(S.wash,wash,dt);
   if(!S.model)for(let i=0;i<10;i++){
    const k=nearDoor(i);
    const v=k<(S.open[i]>.7?1.19:1.02)?1:0;
-   S.open[i]=smooth(S.open[i],v,dt*4.4)
+   S.open[i]=smooth(S.open[i],v,dt*5.15)
   }
   if(renderMode)renderMode(now,dirty);
   if(dirty){lens=draw(S);ui();dirty=false}
@@ -243,7 +251,7 @@ function events(){
   let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
   let d=Math.max(1,hypot(x,y)/(r.width*.336));
   nub.style.transform='translate('+x/d+'px,'+y/d+'px)';padX=x/d/(r.width*.336);padY=y/d/(r.width*.336);
-  const pressure=hypot(padX,padY), ease=pressure<.09?0:(pressure-.09)*(.5+.5*pressure)/(.91*pressure);
+  const pressure=hypot(padX,padY), ease=pressure<.09?0:(pressure-.09)*(.88+.12*pressure)/(.91*pressure);
   padX*=ease;padY*=ease;
  }
  stick.onpointerdown=e=>{touch=e.pointerId;stick.setPointerCapture(touch);cancel();joystick(e);$('hint').hidden=true};
@@ -255,8 +263,8 @@ function events(){
  canvas.onlostpointercapture=e=>{fingers.delete(e.pointerId);if(!fingers.size)look=null};
  window.onkeydown=e=>{
   if(book.open||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return;
-  if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft'].includes(e.code)){
-   e.preventDefault();keys.add(e.code);cancel();$('hint').hidden=true;return
+  if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code)){
+   e.preventDefault();if(keys.has(e.code))return;if(walk||auto>=0)cancel();keys.add(e.code);$('hint').hidden=true;return
   }
   if(e.repeat)return;
   if(e.code==='Escape'){if(S.model)overview(false);else cancel()}
@@ -281,6 +289,7 @@ function events(){
   $('finish').title=S.hallOak?'Уложить плитку в коридоре':'Показать ёлочку в коридоре';
   toast(S.hallOak?'Коридор · дубовая ёлочка':'Коридор · камень с тёмными вставками')
  };
+ $('rate').onclick=cycleRate;
  $('help').onclick=()=>{$('hint').hidden=!$('hint').hidden};
  $('hint').onclick=()=>{$('hint').hidden=true};
  let html='';rooms.forEach(([name,area,x,y],k)=>{
@@ -313,11 +322,11 @@ async function start(){
   let [data,lights]=await Promise.all([inflate('scene'),inflate('lights')]);const mesh=unpack(data);
   preparePaths(mesh.clear);$('progress').value=.66;
   draw=await gpu(mesh,lights);events();
-  let dynamic=false,settle=0,motionBudget=1280000,slow=0,tick=0;
+  let dynamic=false,settle=0,motionBudget=1080000,slow=0,tick=0;
   renderMode=(now,moving)=>{
    if(moving){
-    if(dynamic&&tick&&now-tick>44)slow++;else slow=Math.max(0,slow-1);
-    if(slow>=10&&motionBudget>690000){motionBudget*=.71;slow=0;resize()}
+    if(dynamic&&tick&&now-tick>38)slow++;else slow=Math.max(0,slow-1);
+    if(slow>=7&&motionBudget>475000){motionBudget=Math.max(470000,motionBudget*.74);slow=0;resize()}
     if(!dynamic){dynamic=true;resize()}
     settle=now+360;tick=now
    }else if(dynamic&&now>settle){dynamic=false;tick=0;resize()}
@@ -326,7 +335,8 @@ async function start(){
    if(!innerHeight||!innerWidth)return;
    const budget=dynamic?motionBudget:3820000;
    const scale=Math.min(Math.max(1.08,devicePixelRatio||1),2.12,Math.sqrt(budget/innerWidth/innerHeight));
-   canvas.width=Math.max(1,Math.round(innerWidth*scale));canvas.height=Math.max(1,Math.round(innerHeight*scale));dirty=true
+   const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale));
+   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}
   }
   window.addEventListener('resize',resize);resize();beginAtHash();
   lens=draw(S);ui();$('progress').value=1;$('loading').hidden=true;

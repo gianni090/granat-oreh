@@ -25,22 +25,19 @@ def ring(m,x,y,z,r,thick,w=1,d=1):
 # Lounge
 box(3,3.36,4.975,.083,3.365,.902,.101,.024)
 for x,w in [(2.10,1.02),(3.22,1.21),(4.415,1.16)]:
- soft(50,x,5.025,.284,w,1.057,.365,.317,wr=.003)
- soft(50,x,4.596,.555,w,.376,.542,.38,tilt=.105,wr=.004)
+ def seat(u,v):
+  t=2*pi*u;b=(v-.5)*pi
+  X=powabs(C(t)*C(b),.318);Y=powabs(S(t)*C(b),.318);Z=powabs(S(b),.318)
+  gather=(.0035*S(43*X+x+2*Z)+.0023*S(56*X-Z*3))*(.36+.64*Z**4)*Y**6
+  return x+X*w*.497,5.025+.527*Y+gather,.284+.183*Z+.64*gather-.009*np.exp(-4*(X*X+Y*Y))
+ surface(50,seat,116,32)
+ soft(50,x,4.596,.555,w,.376,.542,.34,tilt=.105,wr=.005)
  def pipe(u,v):
   t=u*2*pi;r=v*2*pi
-  return x+(.471*w+.0028*C(r))*powabs(C(t),.26),5.025+(.498+.0028*C(r))*powabs(S(t),.26),.434+.0028*S(r)
+  return x+(.483*w+.003*C(r))*powabs(C(t),.318),5.025+(.516+.003*C(r))*powabs(S(t),.318),.425+.003*S(r)
  surface(50,pipe,96,6)
 soft(50,5.028,4.994,.417,.368,1.08,.647,.49)
-for x,y,a,m in [(2.48,4.901,.24,50),(4.225,4.884,-.11,50),(4.667,4.949,-.18,1)]:
- def pillow(u,v):
-  a1=u*2*pi;t=(v-.5)*pi
-  X=powabs(C(a1)*C(t),.51);Y=powabs(S(a1)*C(t),.56);Z=powabs(S(t),.51)
-  px=.253*X*(1.+.129*Z**6)+.042*Z*sin(x*3)
-  pz=.23*Z*(1.+.146*X**6)+.052*X*cos(7*x)
-  py=.119*Y-.077*Z+.009*C(X*17+2*Z)*Z**4
-  return x+px*cos(a)-py*sin(a),y+px*sin(a)+py*cos(a),.695+pz
- surface(m,pillow,52,32)
+exec(open('upholstery.py').read())
 # Blue glass occasional tables and asymmetrical walnut top
 for x,h,r in [(1.26,.577,.219),(5.567,.477,.181)]:
  lathe(45,x,5.023,[(0,.03),(.138,.03),(.15,.048),(.135,h-.176),(.083,h-.096),(.082,h-.071),(r-.018,h-.039),(r,h-.014),(r-.014,h),(0,h)])

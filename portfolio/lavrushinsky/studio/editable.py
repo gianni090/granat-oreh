@@ -20,7 +20,7 @@ for a,mat,gid,flags,seed in pieces:
  elif y<4.86 and x>7.065:label='Kitchen/'+('Island' if 8.27<x<9.43 and z<1.344 else 'Stools' if 7.59<x<8.27 and z<1.21 else 'Pendant' if 8.5<x<9.45 and z>1.91 else 'Joinery')
  elif y>17.25:label='Suite/'+('Bedroom' if x<4.6 else 'Bathroom' if y>19.65 else 'Wardrobe')
  elif y<8.53:label='Living/Media' if 8.04<y and x<6.35 else 'Living/Surround' if x<8.25 else 'Entrance/WC' if y<6.94 else 'Entrance/Closet'
- elif x>6.97:label='Entrance/Hall'
+ elif x>6.97 or (6.24<x<8.19 and 13.57<y<17.27 and mat in (8,32,55,3)):label='Entrance/Hall'
  else:label=('Girl/' if y<12.91 else 'Boy/')+('Bedroom' if x<3.78 else 'Services')
  if np.ptp(a[:,2])>2.95 and mat in [18,9,20]:label="Architecture/Walls"
  groups[label+'_'+str(mat).zfill(2)].append(a)

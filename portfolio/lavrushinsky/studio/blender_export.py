@@ -6,6 +6,7 @@ sc=bpy.context.scene
 sc.unit_settings.system='METRIC'
 cols=json.loads((base/'scene.json').read_text())['pal']
 data=np.load(base/'editable.npz')
+exec((base/'materials.py').read_text())
 for key in sorted(data.keys()):
  if not key.endswith('_v'):continue
  label=key[:-2];section,name=label.split('/')
@@ -20,14 +21,16 @@ for key in sorted(data.keys()):
   m.diffuse_color=tuple(float(x)**2.2 for x in color)+(0.24 if tag in (20,37,51) else 1.,)
   m.roughness=.28 if tag in (2,3,7,37,45) else .55
   if tag in (2,3,7):m.metallic=.82
+  dress(m,tag)
  pts=data[key];faces=data[label+'_f'];center=pts.mean(axis=0)
  mesh=bpy.data.meshes.new(name)
  mesh.vertices.add(len(pts));mesh.vertices.foreach_set('co',(pts-center).ravel())
  mesh.loops.add(faces.size);mesh.loops.foreach_set('vertex_index',faces.ravel())
  mesh.polygons.add(len(faces));mesh.polygons.foreach_set('loop_start',np.arange(0,faces.size,3,dtype='i4'))
  mesh.validate();mesh.update(calc_edges=True);mesh.materials.append(m)
+ if tag in (50,1,31,6,33,45):mesh.polygons.foreach_set("use_smooth",np.ones(len(mesh.polygons),dtype=bool))
  ob=bpy.data.objects.new(name,mesh);c.objects.link(ob);ob.location=center;ob["LV_material_id"]=tag
 bpy.data.collections['Ceilings'].hide_viewport=True
-sc['Readme']='LV119 / Web09. Geometry proxy, metres, -Y down the plan. Show Ceilings for the full assembly. WebGL materials and lighting are in studio/main.frag. See README.md.'
+sc['Readme']='LV119 / Web10. Geometry proxy, metres, -Y down the plan. Show Ceilings for the full assembly. WebGL materials and lighting are in studio/main.frag. See README.md.'
 print('objects',len(sc.objects),'faces',sum(len(o.data.polygons) for o in sc.objects))
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'LV119_geometry_09.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(base/'LV119_geometry_10.blend'),compress=True)

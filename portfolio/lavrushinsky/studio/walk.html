@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Лаврушинский · 3D-прогулка 09 · Алёна Ильченко</title>
+<title>Лаврушинский · 3D-прогулка 10 · Алёна Ильченко</title>
 <meta name="description" content="Пройдите по всей квартире в ЖК «Лаврушинский» в Москве. Интерактивная 3D-концепция студии Алёны Ильченко.">
 <meta name="theme-color" content="#29211b">
 <style>
@@ -126,6 +126,9 @@ dialog::backdrop{background:#241b1799}
  .grid{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#rate{font-variant-numeric:tabular-nums;font-size:12px;padding:0 7px;min-width:44px}
+@media(max-height:460px){footer .tools button{min-width:35px;height:33px;padding:0 6px}}
+#error{overflow:auto;gap:14px}#error a.review{background:#fffaf0;color:#422c25}#rooms a.review{color:inherit;text-decoration:underline;display:inline-flex} @media(max-height:420px){#error{padding:10px;gap:8px}#error button,#error a{padding:7px 16px}}
 </style></head>
 <body>
 <canvas id="scene" aria-label="Интерактивная 3D-модель интерьера. Для движения используйте клавиши WASD."></canvas>
@@ -143,11 +146,12 @@ __ALBUM__
 <div id="stick" role="group" aria-label="Джойстик движения"><div id="nub"></div></div>
 <button id="object" class="floater" hidden></button>
 <div id="journey" class="floater" hidden><span id="destination"></span><button id="stop" aria-label="Остановиться">__stop__</button></div>
-<button id="hint" class="floater"><span class="desk">Осмотр мышью · Ходьба WASD · Нажмите на пол, чтобы подойти</span><span class="touch">Потяните пальцем для осмотра. Двигайтесь джойстиком или коснитесь пола.</span><small>План открывает все комнаты. Автотур проведёт по всей квартире.</small></button>
+<button id="hint" class="floater"><span class="desk">Осмотр мышью · Ходьба WASD · Нажмите на пол, чтобы подойти</span><span class="touch">Потяните пальцем для осмотра. Двигайтесь джойстиком или коснитесь пола.</span><small>Кнопка 1× меняет скорость шага и автотура.</small></button>
 <div id="toast" class="floater" role="status" hidden></div>
 <footer><div><div class="micro" id="meta"></div><h1 id="name">Лаврушинский</h1></div>
 <div class="tools">
 <button id="finish" hidden aria-label="Сменить покрытие коридора" title="Показать ёлочку в коридоре" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12 12 4 22 12 12 20Z M7 8 17 16 M7 16 17 8"/></svg><span>Пол</span></button>
+<button id="rate" title="Скорость ходьбы и автотура" aria-label="Изменить скорость ходьбы">1×</button>
 <button id="help" title="Управление" aria-label="Управление">__help__</button>
 <button id="fit" title="Сбросить приближение" aria-label="Сбросить приближение">__fit__</button>
 <button id="full" title="Полный экран" aria-label="Полный экран">__full__</button>
@@ -159,11 +163,11 @@ __ALBUM__
 <div class="grid"><div id="pins"><img src="data:image/png;base64,__PLAN__" alt="Мебельный план квартиры"></div><div id="list"></div></div>
 <h3>Другие точки обзора</h3><div id="views"></div>
 <p>Выберите номер на плане или название комнаты. Потяните экран, чтобы осмотреться. Приближайте детали колёсиком или двумя пальцами. В режиме «Макет» можно поворачивать квартиру и выбирать помещения.</p>
-<p>На клавиатуре WASD отвечает за ходьбу, стрелки влево и вправо за поворот, M открывает план, L меняет свет, E показывает детали обеденного стола или открывает постирочную. R сбрасывает приближение. Esc останавливает автотур.</p>
-<h3>О проекте</h3>
+<p>Удерживайте Shift для ускорения. На клавиатуре WASD отвечает за ходьбу, стрелки влево и вправо за поворот, M открывает план, L меняет свет, E показывает детали обеденного стола или открывает постирочную. R сбрасывает приближение. Esc останавливает автотур.</p>
+<h3>О проекте</h3>__REVIEW__
 <p>Москва, ЖК «Лаврушинский». Эскизная модель студии Алёны Ильченко по плану застройщика. Площади даны по экспликации. Панорама Москвы приблизительная. В прихожей, коридоре и режиме «Макет» кнопка с ромбом меняет покрытие коридора. Входной ковёр из камня остаётся на месте. Альбом II показывает концепцию, детализация модели отличается. Открывание дверей и техники показано условно. Размеры, отделка и мебель уточняются.</p></div></dialog>
 <section id="loading"><div class="micro">Alena Ilchenko &nbsp; / &nbsp; Interior Design Studio</div><h1>Лаврушинский</h1><progress id="progress" max="1" value=".06"></progress><p>Загружаем квартиру в 3D</p></section>
-<section id="error" hidden><h2>3D-просмотр приостановлен</h2><p id="reason"></p><button onclick="location.reload()">Перезагрузить</button>__BACK__</section>
+<section id="error" hidden><h2>3D-просмотр приостановлен</h2><p id="reason"></p>__REVIEW__<button onclick="location.reload()">Перезагрузить</button>__BACK__</section>
 <noscript>Включите JavaScript в браузере для 3D-прогулки.</noscript>
 <script>
 __CODE__

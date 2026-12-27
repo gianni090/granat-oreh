@@ -12,7 +12,7 @@ def tailored(m,x,y,h,w,H,d,yaw,roll,lean,direction,seed,bed=False):
   Z+=.008*S(5*a+t)*b**4-.017*(b+.9)*np.exp(-((a+.15*S(t))/.24)**2)*b**4
   X+=.005*C(7*b+t)*a**4
   p=np.maximum(0,(1.-a*a)*(1.-b*b))
-  loft=d*(p+.0012)**.435
+  loft=d*(p+.00004)**.435
   for j,k,s,sigma,falloff,amp in folds:
    dist=[1+a,1-a,1+b,1-b][j]
    cross=(a if j>1 else b)-k-s*dist
@@ -32,9 +32,9 @@ def tailored(m,x,y,h,w,H,d,yaw,roll,lean,direction,seed,bed=False):
    t=v*2*pi;q=(.004 if bed else .0033)*S(t)
    return X+(q if j<2 else 0),Y+.007*C(t),Z+(q if j>=2 else 0)
   surface(m,seam,28 if bed else 48,8)
-for args in [(50,2.447,4.935,.661,.569,.494,.115,.216,-.17,-.109,1,13),
-             (50,4.153,4.894,.696,.565,.566,.124,-.208,.105,-.095,1,17),
-             (1,4.645,5.002,.661,.501,.481,.105,-.15,-.18,-.106,1,11)]:
+for args in [(50,2.447,4.935,.649,.569,.494,.115,.216,-.17,-.109,1,13),
+             (50,4.153,4.894,.682,.565,.566,.124,-.208,.105,-.095,1,17),
+             (1,4.645,5.002,.648,.501,.481,.105,-.15,-.18,-.106,1,11)]:
  tailored(*args)
 for i,(l,g,name,m,lo,hi) in enumerate(parts):
  if 'pillow' not in name.lower() and name!='Velvet cushion':continue

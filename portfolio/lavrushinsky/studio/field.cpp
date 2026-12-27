@@ -4,7 +4,7 @@
 using namespace std;
 constexpr int X=144,Y=256,Z=40,N=X*Y*Z;
 unsigned char V[8*N],L[N],out[N*4];
-float sky[N],soft[N],dim[N];
+float sky[N],soft[N],dim[N],diffuse[N],nextPass[N];
 int main(){
  fread(V,1,8*N,fopen("vox.bin","rb"));fread(L,1,N,fopen("light.bin","rb"));
  const int M=112;
@@ -34,5 +34,36 @@ int main(){
  }
  sky[i]=sun/M;soft[i]=lit/M;dim[i]=ao/M;
  }
- fwrite(sky,4,N,fopen("sky.bin","wb"));fwrite(soft,4,N,fopen("soft.bin","wb"));fwrite(dim,4,N,fopen("dim.bin","wb"));
+ // Two diffuse transfers. Trace to actual blockers, sample the incoming
+ // field just in front of the hit. No energy through the back of a wall.
+ // Achromatic diffuse albedo 0.54, cosine/hemisphere average approximated
+ // by an isotropic probe. Keep the 10 cm grid and RGBA8 upload unchanged.
+ copy(sky,sky+N,diffuse);
+ for(int pass=0;pass<2;pass++){
+  #pragma omp parallel for schedule(dynamic,128)
+  for(int i=0;i<N;i++){
+   nextPass[i]=sky[i];
+   if(dim[i]<.06f)continue;
+   float sum=0;
+   for(int j=0;j<48;j++){
+    float a=(j+.5f)*2.39996323f+pass*1.25f, z=(j+.5f)/24.f-1.f;
+    float x=cos(a)*sqrt(1-z*z),y=sin(a)*sqrt(1-z*z);
+    float u=(i%X)*2+1.1f,v=(i/X%Y)*2+1.1f,w=(i/(X*Y))*2+1.1f;
+    int last=i,prev=i;
+    for(int k=0;k<200;k++){
+     u+=x;v+=y;w+=z;
+     if(u<1||v<1||w<1||w>=79||u>=287||v>=511)break;
+     int U=u,VV=v,W=w;
+     if(V[(W*512+VV)*288+U]){
+      if(k>1)sum+=diffuse[prev];
+      break;
+     }
+     if((k&1)==0){prev=last;last=((W/2)*Y+VV/2)*X+U/2;}
+    }
+   }
+   nextPass[i]+=.54f*sum/48;
+  }
+  copy(nextPass,nextPass+N,diffuse);
+ }
+ fwrite(diffuse,4,N,fopen("sky.bin","wb"));fwrite(soft,4,N,fopen("soft.bin","wb"));fwrite(dim,4,N,fopen("dim.bin","wb"));
 }

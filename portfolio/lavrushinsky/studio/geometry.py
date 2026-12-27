@@ -18,6 +18,8 @@ def rot(v,x,y,X,Y,theta,sc=1,z=0):
  return a
 for i,(l,g,name,mat,lo,hi) in enumerate(parts):
  a=raw[q:q+l];q+=l;x,y,z=(np.array(lo)+hi)*.5
+ if g in (8,40) and name=="Folded textile":continue
+ if g==41 and name in ("Duvet","Cashmere","Folded edge"):continue
  if "pillow" in name.lower() or name=="Velvet cushion":continue
  if g in (7,14,15,18,43):continue
  if mat==35 and hi[2]<.032:continue
@@ -78,6 +80,7 @@ for i,(l,g,name,mat,lo,hi) in enumerate(parts):
  if g==16 and x<1.8 and name in ('Swivel base','Base trim','Armchair','Seat cushion','Upholstered curved back'):
   for X,Y,t in ((-.96,-.38,1.05),(.58,-.97,1.89),(-1.16,18.16,1.06)):
    obj(rot(a,1.202,6.55,X,Y,t,.71,-.028),mat if mat!=1 else 49)
+ if g==16 and name=="Upholstered curved back":continue
  if g==48:obj(rot(a,6.204,19.70,8.94,6.85,pi),mat)
  if g==30 and name=='Ceiling':
   # custom slab follows actual outline
@@ -349,6 +352,19 @@ block[~inside]=255
 clear=nd.distance_transform_edt(block==0)
 np.save('clear.npy',clear)
 V=np.concatenate(V);I=np.concatenate(I)
+visibility=ctypes.CDLL("./voxel.so").bake_visibility
+visibility.argtypes=[ctypes.c_void_p,ctypes.c_int]*2
+visibility.restype=None
+visibility(V.ctypes.data,len(V),I.ctypes.data,len(I))
+raster=ctypes.CDLL("./voxel.so").floor_mask
+raster.argtypes=[ctypes.c_void_p,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p]
+raster.restype=None
+height=np.full((2048,1024),255,'u1')
+raster(V.ctypes.data,I.ctypes.data,len(I),height.ctypes.data)
+shadow=sum(nd.gaussian_filter((height<z*255).astype('f'),sigma)*weight
+           for z,sigma,weight in [(.127,1.35,.34),(.31,5.,.28),(.695,12.,.22)])
+from PIL import Image
+Image.fromarray(np.uint8(shadow*255)).save('../assets/contact11.jpg',quality=95)
 V.tofile('v.bin');I.tofile('i.bin');vox.tofile('vox.bin')
 # improve gzip locality
 diff=np.diff(I.astype('i4'),prepend=0).astype('<i4')

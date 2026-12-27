@@ -15,16 +15,19 @@ phi=((u+.5)/1024-.5)*2*pi;el=(.5-(v+.5)/512)*pi
 vec=np.stack([np.cos(phi)*np.cos(el),np.sin(phi)*np.cos(el),np.sin(el)],axis=-1)
 atlas=np.empty((2048,4096,3),'u1')
 gl.glBindFramebuffer(36160,0)
-for i,c in enumerate(centers):
- out=atlas[(i//4)*512:(i//4+1)*512,(i%4)*1024:(i%4+1)*1024]
- for j in range(6):
-  axis=j//2;sign=1-2*(j%2)
-  fwd=np.eye(3)[axis]*sign;right=np.eye(3)[(axis+1)%3];up=np.cross(fwd,right)
-  view(c,right,up,fwd,[1,1],0)
-  buf=np.empty((H,W,4),'u1');gl.glReadPixels(0,0,W,H,6408,5121,P(buf.ctypes.data));err()
-  mask=(np.argmax(np.abs(vec),axis=2)==axis)&(vec[:,:,axis]*sign>0.)
-  points=vec[mask];depth=points@fwd
-  xx=((points@right/depth+1.)*W*.5).astype(int).clip(0,W-1);yy=((points@up/depth+1.)*H*.5).astype(int).clip(0,H-1)
-  out[mask]=buf[yy,xx,:3]
- print(i,c,flush=True)
-Image.fromarray(atlas).save('../assets/rooms10.jpg',quality=91,subsampling=0)
+for dusk in (0,1):
+ for i,c in enumerate(centers):
+  out=atlas[(i//4)*512:(i//4+1)*512,(i%4)*1024:(i%4+1)*1024]
+  for j in range(6):
+   axis=j//2;sign=1-2*(j%2)
+   fwd=np.eye(3)[axis]*sign;right=np.eye(3)[(axis+1)%3];up=np.cross(fwd,right)
+   view(c,right,up,fwd,[1,1],dusk)
+   buf=np.empty((H,W,4),'u1');gl.glReadPixels(0,0,W,H,6408,5121,P(buf.ctypes.data));err()
+   mask=(np.argmax(np.abs(vec),axis=2)==axis)&(vec[:,:,axis]*sign>0.)
+   points=vec[mask];depth=points@fwd
+   xx=((points@right/depth+1.)*W*.5).astype(int).clip(0,W-1);yy=((points@up/depth+1.)*H*.5).astype(int).clip(0,H-1)
+   out[mask]=buf[yy,xx,:3]
+  print(i,c,flush=True)
+ im=Image.fromarray(atlas)
+ if dusk:im=im.resize((2048,1024),Image.Resampling.LANCZOS)
+ im.save('../assets/'+('night11' if dusk else 'rooms11')+'.jpg',quality=91,subsampling=0)

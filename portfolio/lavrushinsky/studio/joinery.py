@@ -6,14 +6,16 @@ def chair(x,y,a):
   for sy in (-1,1):
    p=pos(sx*.211,sy*.192,.006);q=pos(sx*.205,sy*.188,.072)
    bar(3,p,q,.012);bar(2,q,pos(sx*.153,sy*.134,.447),.0145)
- soft(50,x,y,.448,.549,.504,.124,.63,a)
+ soft(50,x,y,.448,.549,.504,.124,.58,a)
+ welt(50,lambda u:pos(.261*powabs(C(2*pi*u),.58),.239*powabs(S(2*pi*u),.58),.485+0*u),48)
  def back(u,v):
   t=(u-.5)*3.54
   b=v*2*pi
   k=powabs(S(b),.39);z=.434+(.31+.105*C(t))*(k+.99)*.5
-  r=.25+.032*k+.043*powabs(C(b),.35)-.0065*powabs(.5+.5*C(2*pi*u*25),3.7)
+  r=.25+.032*k+.043*powabs(C(b),.35)-.0095*powabs(.5+.5*C(2*pi*u*25),3.1)*powabs(C(b),.66)
   return pos(S(t)*r,-C(t)*r,z)
- surface(50,back,128,16)
+ surface(50,back,150,20)
+ welt(50,lambda u:back(u,.25+0*u),100,.0035)
  for j in (0,1):
   t=(j-.5)*3.54
   soft(50,*pos(S(t)*.249,-C(t)*.249,.577),.107,.092,.289,.55,a-.183*sin(t),-.12)

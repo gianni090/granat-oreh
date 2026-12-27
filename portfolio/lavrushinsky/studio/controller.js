@@ -181,6 +181,20 @@ function smooth(v,target,dt){
  const diff=target-v;if(Math.abs(diff)<.001)return target;
  dirty=true;return reduced?target:v+clamp(diff,-dt,dt)
 }
+// Only count real draws in a continuous movement, never idle rAF ticks.
+let sampleStart=null,sampleCount=0;
+function sampleFPS(now,rendered){
+ const meter=$('meter');
+ if(meter.hidden)return;
+ if(!rendered){sampleStart=null;sampleCount=0;return}
+ if(sampleStart===null){sampleStart=now;return}
+ sampleCount++;
+ if(now-sampleStart>=900){
+  const fps=1000*sampleCount/(now-sampleStart);
+  meter.textContent='WebGL 2 · '+fps.toFixed(1)+' FPS · '+canvas.width+'×'+canvas.height;
+  sampleCount=0;sampleStart=now
+ }
+}
 function update(now){
  const dt=last?Math.min(.148,Math.max(0,(now-last)*.001)):1/60;last=now;
  if(!book.open&&!dialog.open&&!document.hidden){
@@ -194,8 +208,9 @@ function update(now){
    S.open[i]=smooth(S.open[i],v,dt*5.15)
   }
   if(renderMode)renderMode(now,dirty);
+  sampleFPS(now,dirty);
   if(dirty){lens=draw(S);ui();dirty=false}
- }
+ }else sampleFPS(now,false);
  requestAnimationFrame(update)
 }
 function selectPoint(px,py){
@@ -290,6 +305,13 @@ function events(){
   toast(S.hallOak?'Коридор · дубовая ёлочка':'Коридор · камень с тёмными вставками')
  };
  $('rate').onclick=cycleRate;
+ $('toggleMeter').onclick=()=>{
+  const meter=$('meter');meter.hidden=!meter.hidden;
+  meter.textContent='WebGL 2 · Начните движение';
+  $('toggleMeter').setAttribute('aria-pressed',String(!meter.hidden));
+  $('toggleMeter').textContent=meter.hidden?'Показать FPS':'Скрыть FPS';
+  sampleStart=null;sampleCount=0
+ };
  $('help').onclick=()=>{$('hint').hidden=!$('hint').hidden};
  $('hint').onclick=()=>{$('hint').hidden=true};
  let html='';rooms.forEach(([name,area,x,y],k)=>{
@@ -322,7 +344,7 @@ async function start(){
   let [data,lights]=await Promise.all([inflate('scene'),inflate('lights')]);const mesh=unpack(data);
   preparePaths(mesh.clear);$('progress').value=.66;
   draw=await gpu(mesh,lights);events();
-  let dynamic=false,settle=0,motionBudget=1080000,slow=0,tick=0;
+  let dynamic=false,settle=0,motionBudget=compactGPU?645000:1080000,slow=0,tick=0;
   renderMode=(now,moving)=>{
    if(moving){
     if(dynamic&&tick&&now-tick>38)slow++;else slow=Math.max(0,slow-1);
@@ -333,7 +355,7 @@ async function start(){
   };
   function resize(){
    if(!innerHeight||!innerWidth)return;
-   const budget=dynamic?motionBudget:3820000;
+   const budget=dynamic?motionBudget:(compactGPU?1820000:3820000);
    const scale=Math.min(Math.max(1.08,devicePixelRatio||1),2.12,Math.sqrt(budget/innerWidth/innerHeight));
    const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale));
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}

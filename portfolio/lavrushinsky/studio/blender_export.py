@@ -31,6 +31,6 @@ for key in sorted(data.keys()):
  if tag in (50,1,31,6,33,45):mesh.polygons.foreach_set("use_smooth",np.ones(len(mesh.polygons),dtype=bool))
  ob=bpy.data.objects.new(name,mesh);c.objects.link(ob);ob.location=center;ob["LV_material_id"]=tag
 bpy.data.collections['Ceilings'].hide_viewport=True
-sc['Readme']='LV119 / Web10. Geometry proxy, metres, -Y down the plan. Show Ceilings for the full assembly. WebGL materials and lighting are in studio/main.frag. See README.md.'
+sc['Readme']='LV119 / Web11. Geometry proxy, metres, -Y down the plan. Show Ceilings for the full assembly. WebGL materials and lighting are in studio/main.frag. See README.md.'
 print('objects',len(sc.objects),'faces',sum(len(o.data.polygons) for o in sc.objects))
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'LV119_geometry_10.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(base/'LV119_geometry_11.blend'),compress=True)

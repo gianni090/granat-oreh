@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id),canvas=$('scene');
+const compactGPU=matchMedia('(pointer:coarse)').matches;
 const info=__INFO__,assets=__ASSETS__,shaders=__SHADERS__;
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),mix=(x,y,k)=>x+(y-x)*k,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dot=(v,w)=>v[0]*w[0]+v[1]*w[1]+v[2]*w[2];
 const {sin,cos,hypot,atan2,PI}=Math,angle=(a,b)=>atan2(sin(b-a),cos(b-a));
@@ -22,6 +23,18 @@ function unpack(buf){
  let den=buf.subarray(at,at+blockCount*80),clear=buf.slice(at+den.length);
  if(clear.length!==blockCount)throw Error('Повреждены данные геометрии');
  return {v,idx,den,clear}
+}
+// Reduce only the occlusion volume when a driver cannot hold its longest axis.
+// Keep the original collision grid, indirect light and vertex positions.
+function occlusionVolume(den,limit){
+ if(limit>=512)return {size:dims,bytes:den};
+ const size=[144,256,40],bytes=new Uint8Array(144*256*40);
+ for(let z=0,k=0;z<80;z+=2)for(let y=0;y<512;y+=2)for(let x=0;x<288;x+=2){
+  const i=z*blockCount+y*288+x,j=i+blockCount;
+  bytes[k++]=(den[i]+den[i+1]+den[i+288]+den[i+289]+
+              den[j]+den[j+1]+den[j+288]+den[j+289]+4)>>3
+ }
+ return {size,bytes}
 }
 async function gpu(scene,lights){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
@@ -56,23 +69,42 @@ async function gpu(scene,lights){
   return obj
  }
  G.pixelStorei(G.UNPACK_ALIGNMENT,1);
- const pics=await Promise.all(['art','botany','sky','veneer','fabric','toile','ornament','stone','roomMaps'].map(async k=>{let im=new Image();im.src='data:image/jpeg;base64,'+assets[k];await im.decode();return im}));
+ const keys=['art','botany','sky','veneer','fabric','toile','ornament','stone','roomMaps','contactMap','nightMaps'];
+ const maxTexture=G.getParameter(G.MAX_TEXTURE_SIZE);
+ async function decodeMap(k){
+  const im=new Image();im.src='data:image/jpeg;base64,'+assets[k];await im.decode();return im
+ }
+ const pics=compactGPU?null:await Promise.all(keys.map(decodeMap));
  const aniso=G.getExtension('EXT_texture_filter_anisotropic');
  let fallback;
- ['art','botany','sky','veneer','fabric','toile','ornament','stone','roomMaps'].forEach((k,i)=>{
-  let tex=texture([0,7,2,8,9,10,11,12,13][i],k,T,G.CLAMP_TO_EDGE);
+ for(const [i,k] of keys.entries()){
+  let tex=texture([0,7,2,8,9,10,11,12,13,14,15][i],k,T,G.CLAMP_TO_EDGE);
   if(!i)fallback=tex;
-  G.texImage2D(T,0,G.RGB,G.RGB,G.UNSIGNED_BYTE,pics[i]);G.generateMipmap(T);
-  if(aniso)G.texParameterf(T,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,G.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
- });
+  let src=pics?pics[i]:await decodeMap(k);
+  const limit=Math.min(maxTexture,compactGPU?(['roomMaps','contactMap','sky'].includes(k)?2048:1024):Infinity);
+  const scale=limit/Math.max(src.width,src.height);
+  if(scale<1){
+   const tmp=document.createElement('canvas');
+   tmp.width=Math.round(src.width*scale);tmp.height=Math.round(src.height*scale);
+   tmp.getContext('2d').drawImage(src,0,0,tmp.width,tmp.height);
+   src=tmp
+  }
+  G.texImage2D(T,0,G.RGB,G.RGB,G.UNSIGNED_BYTE,src);G.generateMipmap(T);
+  if(pics)pics[i]=null;
+  if(scale<1)src.width=src.height=1;
+  if(aniso)G.texParameterf(T,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(compactGPU?2:8,G.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+ }
  texture(1,'noiseMap',T,G.REPEAT);const noise=new Uint8Array(65536);let seed=1234567;
  for(let i=0;i<noise.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;noise[i]=seed>>>24}
  G.texImage2D(T,0,G.R8,256,256,0,G.RED,G.UNSIGNED_BYTE,noise);G.generateMipmap(T);
- texture(3,'density',G.TEXTURE_3D);G.texImage3D(G.TEXTURE_3D,0,G.R8,...dims,0,G.RED,G.UNSIGNED_BYTE,scene.den);G.generateMipmap(G.TEXTURE_3D);
+ const volume=occlusionVolume(scene.den,G.getParameter(G.MAX_3D_TEXTURE_SIZE));
+ texture(3,'density',G.TEXTURE_3D);
+ G.texImage3D(G.TEXTURE_3D,0,G.R8,...volume.size,0,G.RED,G.UNSIGNED_BYTE,volume.bytes);
+ G.generateMipmap(G.TEXTURE_3D);
  texture(4,'lamps',G.TEXTURE_3D,G.CLAMP_TO_EDGE,false);
  G.texImage3D(G.TEXTURE_3D,0,G.RGBA8,144,256,40,0,G.RGBA,G.UNSIGNED_BYTE,lights);
  G.useProgram(main.p);G.uniform1f(main.u('localSpec'),1);
- const sw=Math.min(4096,G.getParameter(G.MAX_TEXTURE_SIZE));
+ const sw=Math.min(compactGPU?2048:4096,maxTexture);
  let sunTex=texture(5,'shade',T,G.CLAMP_TO_EDGE,false);
  G.texImage2D(T,0,G.DEPTH_COMPONENT24,sw,sw/2,0,G.DEPTH_COMPONENT,G.UNSIGNED_INT,null);
  G.texParameteri(T,G.TEXTURE_COMPARE_MODE,G.COMPARE_REF_TO_TEXTURE);G.texParameteri(T,G.TEXTURE_COMPARE_FUNC,G.LEQUAL);
@@ -142,7 +174,7 @@ async function gpu(scene,lights){
    const candidates=mirrors.map(m=>{let d=[m[4]-x,m[5]-y,0],l=hypot(...d),alignment=dot(d,forward)/l;return {m,l,score:alignment-l*.15,ok:l<4.2&&alignment>.14&&dot(cam,m)+m[3]>.03}}).filter(c=>c.ok).sort((a,b)=>b.score-a.score);
    if(candidates.length){
     const n=candidates[0].m.slice(0,4);mirrorPlane=n;
-    const ratio=Math.min(1,1152/Math.max(w,h));sizeMirror(Math.ceil(w*ratio),Math.ceil(h*ratio));
+    const ratio=Math.min(1,(compactGPU?720:1152)/Math.max(w,h));sizeMirror(Math.ceil(w*ratio),Math.ceil(h*ratio));
     G.bindTexture(T,fallback);
     render(mirrorVec(cam,n,n[3]),mirrorVec(right,n),mirrorVec(up,n),mirrorVec(forward,n),lens,dusk,false,zero,[n[0],n[1],0,n[3]-.028],mw,mh);
     G.bindFramebuffer(G.FRAMEBUFFER,null);G.bindTexture(T,mirror)

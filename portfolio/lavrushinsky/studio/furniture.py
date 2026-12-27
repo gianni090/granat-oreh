@@ -24,19 +24,7 @@ def ring(m,x,y,z,r,thick,w=1,d=1):
  surface(m,lambda u,v:(x+w*C(2*pi*u)*(r+thick*C(2*pi*v)),y+d*S(2*pi*u)*(r+thick*C(2*pi*v)),z+thick*S(2*pi*v)),80,8)
 # Lounge
 box(3,3.36,4.975,.083,3.365,.902,.101,.024)
-for x,w in [(2.10,1.02),(3.22,1.21),(4.415,1.16)]:
- def seat(u,v):
-  t=2*pi*u;b=(v-.5)*pi
-  X=powabs(C(t)*C(b),.318);Y=powabs(S(t)*C(b),.318);Z=powabs(S(b),.318)
-  gather=(.0035*S(43*X+x+2*Z)+.0023*S(56*X-Z*3))*(.36+.64*Z**4)*Y**6
-  return x+X*w*.497,5.025+.527*Y+gather,.284+.183*Z+.64*gather-.009*np.exp(-4*(X*X+Y*Y))
- surface(50,seat,116,32)
- soft(50,x,4.596,.555,w,.376,.542,.34,tilt=.105,wr=.005)
- def pipe(u,v):
-  t=u*2*pi;r=v*2*pi
-  return x+(.483*w+.003*C(r))*powabs(C(t),.318),5.025+(.516+.003*C(r))*powabs(S(t),.318),.425+.003*S(r)
- surface(50,pipe,96,6)
-soft(50,5.028,4.994,.417,.368,1.08,.647,.49)
+exec(open('textiles.py').read())
 exec(open('upholstery.py').read())
 # Blue glass occasional tables and asymmetrical walnut top
 for x,h,r in [(1.26,.577,.219),(5.567,.477,.181)]:
@@ -60,12 +48,14 @@ box(3,3.36,6.318,3.321,.74,.275,.052,.018)
 for i in range(15):
  t=i*2*pi/15;X=3.36+.827*cos(t);Y=6.318+.373*sin(t);Z=2.502+.097*sin(3*t)
  bar(2,(3.36+.316*cos(t),6.318+.112*sin(t),3.313),(X,Y,Z),.004)
- soft(32,X,Y,Z,.06,.06,.066,1)
+ cyl(3,X,Y,Z+.07,.019,.082)
+ soft(32,X,Y,Z,.047,.047,.063,1)
  def petal(u,v):
-  a=u*pi*2;v=v*2-1;R=.134*(1+.81*v*v)*(1+.081*C(14*a))
-  dx=R*C(a);dy=R*S(a);dz=.197*v+.066*C(3*a)*v
-  return X+dx*cos(t)-dy*sin(t)+.14*v*cos(t),Y+dy*cos(t)+dx*sin(t)+.14*v*sin(t),Z+dz
- surface(37,petal,56,8)
+  a=u*pi*2;v=v*2-1;R=.181*(1-.83*abs(v)**1.48)*(1+.103*C(16*a+v*.78))
+  dx=R*C(a);dy=R*S(a);dz=.227*v+.054*C(2*a)*(1.-v*v)
+  return X+dx*cos(t)-dy*sin(t)-.089*v*cos(t),Y+dy*cos(t)+dx*sin(t)-.089*v*sin(t),Z+dz
+ surface(37,petal,80,12)
+ bar(3,(X,Y,Z+.06),(X+.089*cos(t),Y+.089*sin(t),Z-.23),.003)
 # irregular slab and two cups of apples
 for x in [2.786,4.604]:
  box(54,x,2.11,.377,.191,.729,.741,.05)
@@ -99,8 +89,17 @@ for y in [1.69,2.47,3.25]:
   return 8.054+(.187+.014*C(f))*powabs(C(t),.67),y+(.196+.014*C(f))*powabs(S(t),.67),.024+.014*S(f)
  surface(3,shoe,44,7)
  cyl(3,8.241,y,.226,.012,.388,1)
- soft(11,8.069,y,.606,.481,.492,.131,.48)
- soft(11,7.858,y,.849,.126,.487,.251,.48)
+ def stool(u,v):
+  a=u*2*pi;b=(v-.5)*pi
+  return 8.069+.24*C(a)*abs(C(b))**.31,y+.246*S(a)*abs(C(b))**.31,.605+.066*powabs(S(b),.68)
+ surface(11,stool,48,20)
+ for side in [.206,.794]:welt(11,lambda u:stool(u,side+u*0),48,.003)
+ def rest(u,v):
+  t=u*2*pi;b=(v-.5)*pi;Y=.244*powabs(C(t)*C(b),.58)
+  return 7.838+.056*powabs(S(t)*C(b),.41)+1.25*Y*Y,y+Y,.849+.125*powabs(S(b),.45)
+ surface(11,rest,64,24)
+ for side in [.17,.83]:welt(11,lambda u:rest(u,side+u*0),64,.003)
+
 box(3,8.799,2.47,3.302,.184,1.312,.075,.025)
 for y in [1.939,3.001]:cyl(3,8.799,y,2.771,.009,1.028)
 box(3,8.799,2.47,2.27,.255,1.53,.053,.024)
@@ -197,6 +196,7 @@ for j in range(32):
  soft(8,2.31+.301*cos(t),19.614+.301*sin(t),3.29,.19,.075,.062,.81,t)
 cyl(3,2.31,19.614,3.168,.021,.282)
 for r,z in [(.467,2.995),(.312,2.894)]:
+ ring(3,2.31,19.614,z-.077,r,.006)
  cyl(3,2.31,19.614,z+.076,r,.033)
  cyl(32,2.31,19.614,z,r-.038,.143)
  for t in np.arange(0,2*pi,.039/r):

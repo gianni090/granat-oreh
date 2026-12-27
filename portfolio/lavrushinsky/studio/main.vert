@@ -10,6 +10,7 @@ uniform float mapMode;
 out vec3 P,N,B,T;
 flat out int M;
 flat out float seed;
+out float visibility;
 void main(){
  T=XYZ/2400.-3.;
  P=T;
@@ -22,6 +23,7 @@ void main(){
  }else P.xy+=shift[id];
  M=int(tags.x);
  seed=tags.z;
+ visibility=tags.z/255.;
  N=Normal/127.-1.;
  if(id>=13){
   float q=shift[id].x*(id==13?-1.544:1.544);

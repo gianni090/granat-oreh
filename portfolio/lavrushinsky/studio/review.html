@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаврушинский · Квартира 119 · Web 10 и 11</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1512px;padding:3vh 4%;background:#f8f5ef;color:#30241f;font:15px/1.5 system-ui,sans-serif}
+header,nav,footer,.capt{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{letter-spacing:.15em;font-size:11px;text-transform:uppercase}h1{font:normal clamp(32px,5vw,57px)/1.07 Georgia,serif;margin:14px 0}
+button,select{background:transparent;font:inherit;color:inherit;border:1px solid #baafa3;border-radius:32px;padding:9px 16px;cursor:pointer}
+select{max-width:100%}button.active{background:#622136;color:white;border-color:#622136}
+section{margin:16px 0;position:relative;aspect-ratio:1.6;background:#29211c;overflow:hidden;border-radius:4px;--x:45%}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+i{position:absolute;left:var(--x);height:100%;width:2px;background:#fff;box-shadow:0 0 7px #30241f}
+i:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:100%;padding:5px 10px;font:22px Georgia}
+input{position:absolute;inset:0;cursor:ew-resize;width:100%;margin:0;opacity:0;height:100%}
+section:focus-within{outline:3px solid #873e4d}b{position:absolute;top:12px;background:#211c19cc;color:#fff;padding:6px 12px;font-size:12px;font-weight:500;left:12px}b.right{left:auto;right:12px}
+[hidden]{display:none!important}.capt{margin:10px 0;font-size:14px}footer{margin-top:20px;border-top:1px solid #cdc4b9;padding-top:12px;color:#705e55;font-size:13px}
+@media(max-width:680px){nav{gap:6px}button,select{font-size:13px;padding:7px 10px}small{font-size:9px}section{margin:10px 0}b{top:5px;left:5px}b.right{right:5px}}
+</style>
+<header><small>Alena Ilchenko · Interior Design Studio</small><small>Лаврушинский · № 119</small></header>
+<h1 id="title"></h1>
+<nav><select id="select" aria-label="Ракурс"></select><div><button id="slider">Сравнить</button> <button id="new">Web 11</button> <button id="ref">Альбом II</button></div></nav>
+<section id="frame"><img id="after" alt="Web 11"><img id="old" alt="Web 10"><img hidden id="album" alt="Альбом II"><i></i><b id="a">Web 10</b><b class="right" id="b">Web 11</b><input type="range" min="0" max="100" value="45" aria-label="Граница Web 10 и 11"></section>
+<div class="capt"><span id="note"></span><span><button id="prev" aria-label="Предыдущий кадр">←</button> <button id="next" aria-label="Следующий кадр">→</button></span></div>
+<footer>Передвигайте границу по кадру. Обе версии сняты с одной камеры в OpenGL ES, 1440 × 900. Кадр Альбома II показывает концепцию и может отличаться ракурсом. Web 11 на просмотре.</footer>
+<script>
+const data=DATA_HERE;
+const el=id=>document.getElementById(id),sel=el('select'),line=document.querySelector('input');
+let index=0,mode='slider';
+data.forEach(([name],i)=>sel.add(new Option(String(i+1).padStart(2,'0')+'  /  '+name,i)));
+function setMode(m){
+ mode=m;
+ for(const id of ['slider','new','ref']){el(id).classList.toggle('active',m===id);el(id).setAttribute('aria-pressed',String(m===id))}
+ for(const item of [el('old'),el('a'),line,document.querySelector('i')])item.hidden=m!=='slider';
+ el('album').hidden=m!=='ref';el('after').hidden=m==='ref';
+ el('b').textContent=m==='ref'?'Альбом II · '+String(data[index][5]).padStart(2,'0'):'Web 11';
+}
+function display(i){
+ index=(i+data.length)%data.length;sel.value=index;
+ const [name,note,a,b,album]=data[index];
+ el('title').textContent=name;el('note').textContent=note;
+ el('old').src=a;el('after').src=b;el('album').src=album;setMode(mode)
+}
+for(const m of ['slider','new','ref'])el(m).onclick=()=>setMode(m);
+sel.onchange=()=>display(+sel.value);line.oninput=()=>el('frame').style.setProperty('--x',line.value+'%');
+el('next').onclick=()=>display(index+1);el('prev').onclick=()=>display(index-1);display(0)
+</script></html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Лаврушинский · 3D-прогулка 10 · Алёна Ильченко</title>
+<title>Лаврушинский · 3D-прогулка 11 · Алёна Ильченко</title>
 <meta name="description" content="Пройдите по всей квартире в ЖК «Лаврушинский» в Москве. Интерактивная 3D-концепция студии Алёны Ильченко.">
 <meta name="theme-color" content="#29211b">
 <style>
@@ -129,8 +129,11 @@ dialog::backdrop{background:#241b1799}
 #rate{font-variant-numeric:tabular-nums;font-size:12px;padding:0 7px;min-width:44px}
 @media(max-height:460px){footer .tools button{min-width:35px;height:33px;padding:0 6px}}
 #error{overflow:auto;gap:14px}#error a.review{background:#fffaf0;color:#422c25}#rooms a.review{color:inherit;text-decoration:underline;display:inline-flex} @media(max-height:420px){#error{padding:10px;gap:8px}#error button,#error a{padding:7px 16px}}
+#meter{position:fixed;right:var(--edge);top:calc(87px + env(safe-area-inset-top));padding:7px 12px;color:#fff;background:#251c1bde;border-radius:20px;pointer-events:none;font:12px monospace;z-index:5}
+#toggleMeter{border:1px solid currentColor;border-radius:20px;padding:8px 14px;margin:12px 0}
 </style></head>
 <body>
+<output id="meter" aria-live="off" hidden></output>
 <canvas id="scene" aria-label="Интерактивная 3D-модель интерьера. Для движения используйте клавиши WASD."></canvas>
 <div class="frame">
 <header>
@@ -164,7 +167,8 @@ __ALBUM__
 <h3>Другие точки обзора</h3><div id="views"></div>
 <p>Выберите номер на плане или название комнаты. Потяните экран, чтобы осмотреться. Приближайте детали колёсиком или двумя пальцами. В режиме «Макет» можно поворачивать квартиру и выбирать помещения.</p>
 <p>Удерживайте Shift для ускорения. На клавиатуре WASD отвечает за ходьбу, стрелки влево и вправо за поворот, M открывает план, L меняет свет, E показывает детали обеденного стола или открывает постирочную. R сбрасывает приближение. Esc останавливает автотур.</p>
-<h3>О проекте</h3>__REVIEW__
+<button id="toggleMeter" aria-pressed="false">Показать FPS</button>
+<h3>О проекте · Web 11</h3>__REVIEW__
 <p>Москва, ЖК «Лаврушинский». Эскизная модель студии Алёны Ильченко по плану застройщика. Площади даны по экспликации. Панорама Москвы приблизительная. В прихожей, коридоре и режиме «Макет» кнопка с ромбом меняет покрытие коридора. Входной ковёр из камня остаётся на месте. Альбом II показывает концепцию, детализация модели отличается. Открывание дверей и техники показано условно. Размеры, отделка и мебель уточняются.</p></div></dialog>
 <section id="loading"><div class="micro">Alena Ilchenko &nbsp; / &nbsp; Interior Design Studio</div><h1>Лаврушинский</h1><progress id="progress" max="1" value=".06"></progress><p>Загружаем квартиру в 3D</p></section>
 <section id="error" hidden><h2>3D-просмотр приостановлен</h2><p id="reason"></p>__REVIEW__<button onclick="location.reload()">Перезагрузить</button>__BACK__</section>

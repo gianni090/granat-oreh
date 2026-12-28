@@ -383,11 +383,11 @@ async function start(){
  };
  try{
   if(typeof DecompressionStream==='undefined')throw Error('Откройте файл в современной версии браузера с WebGL 2.');
-  const startOnMap=location.hash==='#model';
+  const startOnMap=location.hash==='#model',context=getSceneContext();
   $('progress').value=.2;
   let [data,lights]=await Promise.all([inflate('scene'),inflate('lights')]);const mesh=unpack(data);
   preparePaths(mesh.clear);$('progress').value=.66;
-  draw=await gpu(mesh,lights);events();
+  draw=await gpu(mesh,lights,context);events();
   let dynamic=false,settle=0,motionBudget=compactGPU?645000:1080000,slow=0,tick=0;
   renderMode=(now,moving)=>{
    if(moving){
@@ -409,6 +409,11 @@ async function start(){
   document.body.classList.add('ready');requestAnimationFrame(update);
   setTimeout(()=>{$('hint').hidden=true},8500)
  }catch(e){$('loading').hidden=true;$('error').hidden=false;$('reason').textContent=e.message;console.error(e);
-  if(location.hash==='#model')await $('fallbackModel').onclick()
+  if(!draw){
+   $('goToView').textContent='К макету сверху';
+   $('fallbackGallery').textContent='Смотреть альбом';
+   if(location.hash==='#model')await $('fallbackModel').onclick();
+   else if(fallbackFrame()!==null)showBook()
+  }
  }
 }

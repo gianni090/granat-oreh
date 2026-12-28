@@ -60,10 +60,17 @@ function turnModel(delta){
  modelChanged()
 }
 function chooseModelRoom(x,y){
- if(flatView)return;
  const [px,py]=modelPoint(x,y);
  const button=$('mapEnter');button.hidden=true;
  if(px< -2||px>11.65||py< -1.75||py>22.65)return;
+ if(flatView){
+  const zone=roomAt(px,py),first=lvFrames.findIndex(f=>f[0]===zone);
+  if(first<0)return;
+  button.textContent='Смотреть · '+rooms[zone-1][0]+' ↗';
+  button.hidden=false;
+  button.onclick=()=>{showFrame(first);book.showModal()};
+  return
+ }
  const k=nearest(px,py,.84);
  if(k<0)return;
  const id=roomAt(...pos(k)),i=stops.findIndex(s=>s[1]===id);

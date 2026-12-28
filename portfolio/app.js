@@ -33,7 +33,7 @@ function lavLayout(){
  return '<div class="rooms lvRooms"><div class="roomList">'+rows+'</div><div class="lvPlan"><img src="lavrushinsky/plan12.svg" alt="План квартиры с мебелью">'+pins+'</div><div id="roomView"></div></div><p class="note">Выберите номер на плане или название помещения. Площади приведены по экспликации застройщика. Общая площадь указана по карточке квартиры.</p>';
 }
 function linkView(tag){
- return '<a class="lvRoomLink" data-tour href="lavrushinsky/tour.html?v=12#'+encodeURIComponent(tag)+'">Открыть в 3D　↗</a>';
+ return '<a class="lvRoomLink" data-tour href="lavrushinsky/tour.html?v=12.1#'+encodeURIComponent(tag)+'">Открыть в 3D　↗</a>';
 }
 
 function showRoom(i){
@@ -271,7 +271,7 @@ function swipe(el,fn){
     });
     parent.postMessage('portfolio-preview',location.origin);
    });
-  }else book=await fetch('catalog.json?v=lv-album4',{cache:'no-cache'}).then(r=>r.json());
+  }else book=await fetch('catalog.json?v=lv-album4b',{cache:'no-cache'}).then(r=>r.json());
   render();
   if(preview)$('.brand').href='?preview=1';
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});

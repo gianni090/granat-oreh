@@ -14,8 +14,16 @@ const sideViews=[
  [24,9,.49,14.92,3.44,14.78,-.056,.94],
  [25,9,1.38,16.46,1.38,13.50,-.15,1.76]
 ];
+function fallbackFrame(){
+ const h=location.hash.slice(1);
+ if(h==='evening')return 36;
+ if(h==='closed')return 34;
+ const index=stops.findIndex(s=>s[0]===(h==='tv'?'panel':h));
+ return index<0?null:pairs[index]
+}
 function showBook(){
  keys.clear();padX=padY=0;
+ if(!draw){showFrame((fallbackFrame()||1)-1);book.showModal();return}
  const zone=roomAt(S.x,S.y);
  let best=Infinity,index=0;
  stops.forEach((s,i)=>{
@@ -42,7 +50,7 @@ book.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showFrame(page+1);if
 imageHolder.addEventListener('touchstart',e=>{touchBook=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
 imageHolder.addEventListener('touchend',e=>{if(touchBook==null||e.touches.length)return;const d=e.changedTouches[0].clientX-touchBook;if(Math.abs(d)>55)showFrame(page+(d>0?-1:1));touchBook=null});
 $('goToView').onclick=()=>{
- if(!draw){book.close();return}
+ if(!draw){book.close();if(!flatView)$('fallbackModel').onclick();return}
  const idx=pairs.indexOf(page+1),n=idx<0?stops.findIndex(s=>s[1]===lvFrames[page][0]):idx;
  book.close();jump(page===17?21:Math.max(0,n));
  if(page===17){desk=S.desk=0;dirty=true}

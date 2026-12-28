@@ -20,7 +20,19 @@ const test=`
   assert.equal(vol.bytes[base],Math.round(sum/8))
  }
  assert.equal((await inflate('lights')).length,4*144*256*40);
- preparePaths(mesh.clear);events();draw=()=>[1,1];
+ preparePaths(mesh.clear);events();
+ for(const [hash,n] of [['',1],['#botany',16],['#wave',23],['#study1',19],['#study2',26],['#evening',36]]){
+  location.hash=hash;showBook();assert.equal(page+1,n);book.close()
+ }
+ flatView=true;overview(true);
+ for(const [x,y,n] of [[1.94,10.22,16],[1.94,15.38,23]]){
+  S.mapX=x;S.mapY=y;chooseModelRoom(innerWidth/2,innerHeight/2);
+  assert(!$('mapEnter').hidden);$('mapEnter').onclick();assert.equal(page+1,n);
+  $('goToView').onclick();assert(!book.open)
+ }
+ overview(false);flatView=false;location.hash='';
+ console.log('Album deep links and plan selection without WebGL OK');
+ draw=()=>[1,1];
  for(let i=0;i<26;i++){
   jump(i);ui();$('album').onclick();
   assert.equal(page+1,pairs[i],'gallery '+i+' '+page);

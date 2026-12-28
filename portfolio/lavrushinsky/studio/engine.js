@@ -36,9 +36,12 @@ function occlusionVolume(den,limit){
  }
  return {size,bytes}
 }
-async function gpu(scene,lights){
+function getSceneContext(){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
  if(!gl)throw Error('Для этой сцены нужен WebGL 2. Проверьте аппаратное ускорение в браузере.');
+ return gl
+}
+async function gpu(scene,lights,gl=getSceneContext()){
  const G=gl;
  function program(name){
   const p=G.createProgram();

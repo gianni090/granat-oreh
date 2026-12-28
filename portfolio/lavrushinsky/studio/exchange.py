@@ -1,10 +1,10 @@
-"""Reopen the generated Web 11 proxy in Blender and export a Z-up FBX for Max."""
+"""Reopen the generated Web 12 proxy in Blender and export a Z-up FBX for Max."""
 import bpy, numpy as np
 from pathlib import Path
 src=Path(__file__).resolve().parent
 sc=bpy.context.scene
 assert sc.unit_settings.system=='METRIC' and sc.unit_settings.scale_length==1
-assert sc['Readme'].startswith('LV119 / Web11')
+assert sc['Readme'].startswith('LV119 / Web12')
 bpy.data.collections['Ceilings'].hide_viewport=False
 def points(ob):
  a=np.empty(3*len(ob.data.vertices),np.float32)
@@ -18,7 +18,7 @@ for axis,target in [(0,11370),(0,7960),(1,-21920),(2,3350)]:
   assert np.min(np.abs(v[:,axis]-t))<.5,(axis,t)
  print('Wall control / mm',axis,target)
 assert len([o for o in bpy.data.collections['Doors'].objects if o.name.startswith('0')])>=8
-print('Web 11',len(sc.objects),sum(len(o.data.polygons) for o in sc.objects))
-bpy.ops.export_scene.fbx(filepath=str(src/'LV119_Web11.fbx'),object_types={'MESH'},
+print('Web 12',len(sc.objects),sum(len(o.data.polygons) for o in sc.objects))
+bpy.ops.export_scene.fbx(filepath=str(src/'LV119_Web12.fbx'),object_types={'MESH'},
   use_selection=False,axis_forward='-Y',axis_up='Z',apply_unit_scale=True,
   apply_scale_options='FBX_SCALE_UNITS',bake_anim=False,add_leaf_bones=False)

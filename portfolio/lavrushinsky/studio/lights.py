@@ -12,7 +12,7 @@ for m in [55,32]:
   if min(ix,iy,iz)>=0 and ix<144 and iy<256 and iz<40:l[iz,iy,ix]=1
 # linear lighting
 for n,g,name,m,a,b in json.load(open('parts.json')):
- if m in (55,32) and max(np.array(b)-a)>.28 and g not in (19,42):
+ if m in (55,32) and max(np.array(b)-a)>.28 and g not in (19,42,52,53,55,56):
   for i in np.linspace(a,b,24):
    x,y,z=np.floor((i+[2.5,2,.4])*10).astype(int)
    if min(x,y,z)>=0 and x<144 and y<256 and z<40:L[z,y,x]=1

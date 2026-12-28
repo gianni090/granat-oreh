@@ -8,7 +8,7 @@ os.environ['CAPTURE']='1'
 from render import *
 centers=[(3.43,5.95,1.43),(3.48,2.1,1.48),(8.64,2.4,1.47),(9.42,5.79,1.41),
 (9.49,8.35,1.47),(8.67,10.48,1.37),(7.562,12.42,1.47),(7.075,15.34,1.47),
-(2.14,10.75,1.55),(5.14,11.67,1.5),(1.96,15.33,1.46),(5.12,14.01,1.48),
+(1.97,10.05,1.55),(5.14,11.67,1.5),(1.85,15.96,1.46),(5.12,14.01,1.48),
 (2.32,19.58,1.49),(6.36,18.42,1.53),(6.21,20.78,1.44),(5.,9.67,1.38)]
 v,u=np.mgrid[0:512,0:1024]
 phi=((u+.5)/1024-.5)*2*pi;el=(.5-(v+.5)/512)*pi
@@ -30,4 +30,4 @@ for dusk in (0,1):
   print(i,c,flush=True)
  im=Image.fromarray(atlas)
  if dusk:im=im.resize((2048,1024),Image.Resampling.LANCZOS)
- im.save('../assets/'+('night11' if dusk else 'rooms11')+'.jpg',quality=91,subsampling=0)
+ im.save('../assets/'+('night12' if dusk else 'rooms12')+'.jpg',quality=91,subsampling=0)

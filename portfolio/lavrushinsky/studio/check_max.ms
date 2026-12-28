@@ -1,17 +1,17 @@
--- LV119 Web 11. Read-only datum check after FBX import into an empty scene.
+-- LV119 Web 12. Read-only datum check after FBX import into an empty scene.
 -- Coordinates are in the FBX world system, X right, Y negative down plan, Z up.
 (
  local walls = getNodeByName "Walls_18" exact:true
  if walls == undefined then
  (
-  messageBox "Import LV119_Web11.fbx first. Missing Walls_18." title:"LV119"
+  messageBox "Import LV119_Web12.fbx first. Missing Walls_18." title:"LV119"
  )
  else
  (
   local mm = units.decodeValue "1mm"
   local m = snapshotAsMesh walls
   local checks = #(#(1,11370), #(1,7960), #(2,-21920), #(3,3350))
-  local report = "LV119 Web 11 / wall planes (mm)\n"
+  local report = "LV119 Web 12 / wall planes (mm)\n"
   for check in checks do
   (
    local axis = check[1]

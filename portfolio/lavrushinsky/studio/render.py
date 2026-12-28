@@ -37,9 +37,9 @@ gl.glPixelStorei(3317,1)
 tex(11,'ornament','walk/relief.jpg');tex(12,'stone','walk/stone.jpg');tex(10,'toile','walk/toile.jpg');tex(8,'veneer','walk/wood.jpg');tex(9,'fabric','walk/cloth.jpg');tex(2,'sky','walk/moscow.jpg');tex(7,'botany','walk/botany.jpg');tex(0,'art','walk/art.jpg');tex(1,'noiseMap',None,wrap=10497);
 tex(3,'density','vox.bin',288,512,80);tex(4,'lamps','field.bin',144,256,40,mips=False)
 capture='CAPTURE' in os.environ
-tex(13,'roomMaps','walk/stone.jpg' if capture else '../assets/rooms11.jpg')
-tex(15,'nightMaps','walk/stone.jpg' if capture else '../assets/night11.jpg')
-tex(14,'contactMap','../assets/contact11.jpg')
+tex(13,'roomMaps','walk/stone.jpg' if capture else '../assets/rooms12.jpg')
+tex(15,'nightMaps','walk/stone.jpg' if capture else '../assets/night12.jpg')
+tex(14,'contactMap','../assets/contact12.jpg')
 gl.glUseProgram(ma);f(ma,'localSpec',0 if capture else 1)
 shadow=tex(5,'shade',None,4096,2048,mips=False);mirror=tex(6,'mirror',None,W,H,mips=False)
 def fb(t,depth=False):
@@ -62,8 +62,9 @@ def view(cam,right,up,fwd,lens,dusk,mirrorplane=[0]*4,clip=[0]*4,mode=0):
   gl.glUseProgram(p);floats(p,'eye',cam);floats(p,'rightV',right);floats(p,'upV',up);floats(p,'fwd',fwd);floats(p,'lens',lens,2);f(p,'dusk',dusk)
   if p==sk and not mode:gl.glDrawArrays(4,0,3)
  floats(ma,'palette',info['pal']);floats(ma,'viewport',[W,H],2);floats(ma,'clipper',clip,4);floats(ma,'mirrorPlane',mirrorplane,4);f(ma,'mapMode',mode);f(ma,'hallOak',float(os.environ.get('OAK','1')))
- shift=np.zeros((15,2),'f')
+ shift=np.zeros((16,2),'f')
  if 'tv' in os.environ:shift[11:13,0]=[-1.194,1.194]
+ shift[15,0]=float(os.environ.get('DESK','0'))
  if 'wash' in os.environ:shift[13:15,0]=[1,1]
  if mode or 'open' in os.environ:
   for i,t in enumerate(info['doors']):shift[i+1]=t[2:]

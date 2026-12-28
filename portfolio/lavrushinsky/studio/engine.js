@@ -3,7 +3,7 @@ const compactGPU=matchMedia('(pointer:coarse)').matches;
 const info=__INFO__,assets=__ASSETS__,shaders=__SHADERS__;
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),mix=(x,y,k)=>x+(y-x)*k,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dot=(v,w)=>v[0]*w[0]+v[1]*w[1]+v[2]*w[2];
 const {sin,cos,hypot,atan2,PI}=Math,angle=(a,b)=>atan2(sin(b-a),cos(b-a));
-const mirrors=[[0,-1,0,11.55,8.963,11.55,1.1],[-1,0,0,10.614,10.614,5.91,.92],[-1,0,0,7.867,7.867,18.5,.85],[0,-1,0,21.741,6.27,21.74,1.49],[0,-1,0,12.637,5.42,12.64,1.21],[0,1,0,-13.16,5.41,13.16,1.04]];
+const mirrors=[[0,-1,0,12.685,3.068,12.685,.90],[0,-1,0,11.55,8.963,11.55,1.1],[-1,0,0,10.614,10.614,5.91,.92],[-1,0,0,7.867,7.867,18.5,.85],[0,-1,0,21.741,6.27,21.74,1.49],[0,-1,0,12.637,5.42,12.64,1.21],[0,1,0,-13.16,5.41,13.16,1.04]];
 const dims=[288,512,80],blockCount=288*512;
 function bytes(key){
  let b=atob(assets[key]),v=new Uint8Array(b.length);
@@ -129,7 +129,7 @@ async function gpu(scene,lights){
  }
  sizeMirror(32,32);G.bindFramebuffer(G.FRAMEBUFFER,null);
  G.useProgram(main.p);G.uniform3fv(main.u('palette[0]'),new Float32Array(info.pal.flat()));
- const shifts=new Float32Array(30),zero=[0,0,0,0];
+ const shifts=new Float32Array(32),zero=[0,0,0,0];
  const chunks=info.ranges.map(([a,s,l,x,y,z,X,Y,Z])=>({a,s,l,c:[(x+X)/2,(y+Y)/2,(z+Z)/2],r:(z<.03&&Z>2.32?1.08:.18)+hypot(X-x,Y-y,Z-z)*.5}));
  let currentHall=1;function render(cam,right,up,forward,lens,dusk,model,plane,clip,w,h){
   G.viewport(0,0,w,h);G.clearColor(.949,.932,.892,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
@@ -167,7 +167,7 @@ async function gpu(scene,lights){
   let cam=[x,y,z],right=[cos(a),sin(a),0],up=[-sin(a)*sin(b),cos(a)*sin(b),cos(b)],forward=[sin(a)*cos(b),-cos(a)*cos(b),sin(b)];
   let lens=[zoom*clamp(h/w*1.6,.91,1.48),0];lens[1]=lens[0]*w/h;
   for(let i=0;i<10;i++){let k=model?1:open[i];shifts[i*2+2]=info.doors[i][2]*k;shifts[i*2+3]=info.doors[i][3]*k}
-  shifts[22]=-1.194*panel;shifts[24]=1.194*panel;shifts[26]=shifts[28]=wash;
+  shifts[22]=-1.194*panel;shifts[24]=1.194*panel;shifts[26]=shifts[28]=wash;shifts[30]=state.desk||0;
   let mirrorPlane=zero;
   if(model){
    lens=modelLens(state,innerWidth,innerHeight);

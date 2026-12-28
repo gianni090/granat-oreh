@@ -7,8 +7,11 @@ exec(scene)
 groups=defaultdict(list)
 for a,mat,gid,flags,seed in pieces:
  x,y,z=a[:,:3].mean(axis=0)
- if gid:label=f"Doors/{gid:02d}"
- elif mat>=57:label="Ceilings/Relief_"+str(mat)
+ if gid==18:
+  a=a.copy();a[:,:2]+=[-.197,-1.047]
+ if gid>=15:label='Girl/'+{15:'Flap',16:'Stays',17:'Laptop',18:'Ottoman'}[gid]
+ elif gid:label=f"Doors/{gid:02d}"
+ elif 57<=mat<=60:label="Ceilings/Relief_"+str(mat)
  elif z>3.055:label="Ceilings/Cornice" if mat!=4 else "Ceilings/Slab"
  elif z<.015:label="Architecture/Floor"
  elif 4.26<y<5.693 and 1<x<5.8 and z<1.23 and mat in [3,50,45,1]:

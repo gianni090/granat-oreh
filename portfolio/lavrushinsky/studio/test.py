@@ -3,7 +3,7 @@ import json,subprocess,gzip
 from data import rooms
 def txt(p):return Path(p).read_text()
 Path('walk').mkdir(exist_ok=True)
-b=Path('../assets/mesh11.bin').read_bytes()
+b=Path('../assets/mesh12.bin').read_bytes()
 Path('walk/scene.gz').write_bytes(b)
 setup=txt('engine.js').split('async function gpu')[0].replace('__INFO__',txt('scene.json')).replace('__ASSETS__','{}').replace('__SHADERS__','{}')
 mock="const document={getElementById:()=>({setAttribute(){}})},location={hash:''},history={replaceState(){}},matchMedia=()=>({matches:false}),setTimeout=()=>0;"

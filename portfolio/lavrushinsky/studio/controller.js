@@ -8,7 +8,7 @@ function cycleRate(){
 }
 let angular=0,glideX=0,glideY=0,glideYaw=0,panTarget=null,zoomTarget=null;
 let lastMini=0,renderMode=null;
-const viewScale=i=>i===25?1.45:([0,2,6,14].includes(i) ? .918:[3,4,10,13].includes(i) ? .84:1);
+const viewScale=i=>i===25?1.45:([0,2,6,14].includes(i) ? .918:[3,4,8,10,11,13,22].includes(i) ? .84:1);
 function resetInertia(){
  angular=glideX=glideY=glideYaw=0;panTarget=zoomTarget=null;
 }
@@ -19,9 +19,9 @@ function turnTo(a,dt){
  S.a+=angular*dt
 }
 
-const state={x:6.18,y:7.53,a:0,b:-.1,z:1.55,model:false,hallOak:1,zoom:1,dusk:0,open:new Array(10).fill(0),panel:0,wash:0};
+const state={x:6.18,y:7.53,a:0,b:-.1,z:1.55,model:false,hallOak:1,zoom:1,dusk:0,open:new Array(10).fill(0),panel:0,wash:0,desk:0};
 const S=state,dialog=$('rooms'),keys=new Set();
-let draw,lens,planPose,dirty=true,last=0,goal=null,action='',dark=0,panel=0,wash=0,padX=0,padY=0,step=0,walk=null,auto=-1,rest=0,chooseWalk=false,room=0,speed=0,turn={a:0,b:0},wide=true,toastTimer,look=null;
+let draw,lens,planPose,dirty=true,last=0,goal=null,action='',dark=0,panel=0,wash=0,desk=0,padX=0,padY=0,step=0,walk=null,auto=-1,rest=0,chooseWalk=false,room=0,speed=0,turn={a:0,b:0},wide=true,toastTimer,look=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const yaw=s=>atan2(s[4]-s[2],s[3]-s[5]);
 function toast(t,ms=2600){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,ms)}
@@ -38,7 +38,7 @@ function jump(i){
  cancel();if(S.model)overview(false);
  const t=stops[i];Object.assign(S,{x:t[2],y:t[3],a:yaw(t),b:t[6],z:1.55,zoom:viewScale(i)});lift=0;pace=0;throttle=0;
  S.open=info.doors.map((d,k)=>nearDoor(k)<.77?1:0);
- wash=S.wash=Number(i===19);
+ wash=S.wash=Number(i===19);desk=S.desk=Number(i===21);
  panel=S.panel=0;
  setStopLink(i);dirty=true
 }
@@ -46,7 +46,7 @@ function go(k,ix=null){
  if(S.model)overview(false);
  const r=pathfind(S.x,S.y,k);
  if(!r){cancel();toast('Выберите свободное место на полу');return}
- if(S.wash>0)wash=0;resetInertia();walk=r.slice(1);goal=ix;rest=0;
+ if(S.wash>0)wash=0;desk=0;resetInertia();walk=r.slice(1);goal=ix;rest=0;
  $('journey').hidden=false;
  $('destination').textContent=(auto>=0?pad(auto+1)+' / '+itinerary.length+'  ·  ':'')+(ix!==null?titleFor(ix):'К выбранной точке');
  dirty=true
@@ -109,7 +109,7 @@ function routeStep(dt){
   turnTo(yaw(s),dt);S.b=mix(S.b,s[6],1-Math.exp(-dt*4));dirty=true;
   if(Math.abs(da)<.008&&Math.abs(angular)<.035&&Math.abs(S.b-s[6])<.009&&Math.abs(S.zoom-(viewScale(goal)))<.01){
    setStopLink(goal);walk=null;angular=speed=0;
-   if(goal===19)wash=1;else if(goal===16)wash=0;
+   desk=Number(goal===21);if(goal===19)wash=1;else if(goal===16)wash=0;
    
    if(auto<0)cancel();else rest=goal===3?3.75:2.18
   }
@@ -143,14 +143,19 @@ function ui(){
  }
  let a=S.model||walk||auto>=0?'':id===14&&cos(S.a)<-.15?'wash':'';
  if(id===1&&S.y<4.2&&S.x<6.7&&cos(S.a)>.05&&!S.model&&!walk&&auto<0)a=location.hash==='#setting'?'wide':'setting';
+ if(id===6&&!S.model&&!walk&&auto<0)a='desk';
  action=a;$('object').hidden=!a;
- if(a)$('object').textContent=a==='setting'?'Детали стола':a==='wide'?'Вся столовая':(wash?'Закрыть шкаф':'Открыть постирочную');
+ if(a)$('object').textContent=a==='desk'?(desk?'Закрыть секретер':'Открыть секретер'):a==='setting'?'Детали стола':a==='wide'?'Вся столовая':(wash?'Закрыть шкаф':'Открыть постирочную');
  $('finish').hidden=!(S.model||id===4||id===5);
  if(!S.model&&(performance.now()-lastMini>80||!walk)){mini();lastMini=performance.now()}
 }
 function objectToggle(){
  if(action==='setting'||action==='wide'){jump(action==='wide'?1:25);return}
  if(action==='panel')panel=1-panel;
+ if(action==='desk'){
+  if(!desk&&S.x>2.54&&S.y>10.42&&S.y<12.35){toast('Отойдите от пуфа на шаг');return}
+  desk=1-desk
+ }
  if(action==='wash'){
   if(!wash&&S.y>20.44&&S.x<5.61){toast('Отойдите от шкафа на шаг');return}
   wash=1-wash
@@ -159,6 +164,7 @@ function objectToggle(){
 function daylight(){dark=1-dark;$('light').setAttribute('aria-pressed',!!dark);$('lightLabel').textContent=dark?'День':'Вечер';$('light').title=dark?'Включить дневной свет':'Включить вечерний свет';dirty=true}
 function allowed(x,y){
  if(!walkable[cell(x,y)])return false;
+ if(S.desk>.01&&x>2.53&&y>10.48&&y<11.38)return false;
  if(S.wash>.08&&y>20.56&&x>4.54&&x<5.61)return false;
  return true
 }
@@ -214,7 +220,7 @@ function update(now){
   const n=Math.max(1,Math.ceil(dt/.025));
   for(let i=0;i<n;i++){manual(dt/n);routeStep(dt/n)}
   if(S.y>20.44&&S.y<21.12&&S.x<5.61&&S.x>4.56)wash=0;
-  S.dusk=smooth(S.dusk,dark,dt*.81);S.panel=smooth(S.panel,panel,dt*.67);S.wash=smooth(S.wash,wash,dt);
+  S.dusk=smooth(S.dusk,dark,dt*.81);S.panel=smooth(S.panel,panel,dt*.67);S.wash=smooth(S.wash,wash,dt);S.desk=smooth(S.desk,desk,dt*1.13);
   if(!S.model)for(let i=0;i<10;i++){
    const k=nearDoor(i);
    const v=k<(S.open[i]>.7?1.19:1.02)?1:0;

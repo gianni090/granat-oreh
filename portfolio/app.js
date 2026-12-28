@@ -30,10 +30,10 @@ function drawPlan(){
 function lavLayout(){
  const pins=p.rooms.map(([name,area,index,x,y],i)=>'<button data-room="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+esc(name)+'">'+n(i)+'</button>').join('');
  const rows=p.rooms.map(([name,area],i)=>'<button data-room="'+i+'"><small>'+n(i)+'</small>'+esc(name)+'<span>'+esc(area)+' м²</span></button>').join('');
- return '<div class="rooms lvRooms"><div class="roomList">'+rows+'</div><div class="lvPlan"><img src="lavrushinsky/plan06.svg" alt="План квартиры с мебелью">'+pins+'</div><div id="roomView"></div></div><p class="note">Выберите номер на плане или название помещения. Площади приведены по экспликации застройщика. Общая площадь указана по карточке квартиры.</p>';
+ return '<div class="rooms lvRooms"><div class="roomList">'+rows+'</div><div class="lvPlan"><img src="lavrushinsky/plan12.svg" alt="План квартиры с мебелью">'+pins+'</div><div id="roomView"></div></div><p class="note">Выберите номер на плане или название помещения. Площади приведены по экспликации застройщика. Общая площадь указана по карточке квартиры.</p>';
 }
 function linkView(tag){
- return '<a class="lvRoomLink" data-tour href="lavrushinsky/tour.html?v=11.1#'+encodeURIComponent(tag)+'">Открыть в 3D　↗</a>';
+ return '<a class="lvRoomLink" data-tour href="lavrushinsky/tour.html?v=12#'+encodeURIComponent(tag)+'">Открыть в 3D　↗</a>';
 }
 
 function showRoom(i){
@@ -138,7 +138,8 @@ function apartmentGallery(){
    strips.push('<div class="lvRow">'+pictures+'</div>');
    offset+=row.length;
   }
-  return '<section id="'+esc(slug)+'" class="lvChapter" aria-labelledby="title-'+esc(slug)+'"><div class="lvHeading"><h3 id="title-'+esc(slug)+'"><small>'+n(i)+'</small>'+esc(title)+'</h3><p>'+esc(note)+'</p></div><div class="lvPhotos">'+strips.join('')+'</div><div class="lvFoot"><a href="#gallery">К разделам ↑</a><a href="#layout">План квартиры ↘</a></div></section>';
+  const view=p.id==='lavrushinsky'?({first:'botany',second:'wave'})[slug]:null;
+  return '<section id="'+esc(slug)+'" class="lvChapter" aria-labelledby="title-'+esc(slug)+'"><div class="lvHeading"><h3 id="title-'+esc(slug)+'"><small>'+n(i)+'</small>'+esc(title)+'</h3><p>'+esc(note)+'</p></div><div class="lvPhotos">'+strips.join('')+'</div><div class="lvFoot">'+(view?linkView(view):'<a href="#gallery">К разделам ↑</a>')+'<a href="#layout">План квартиры ↘</a></div></section>';
  }).join('');
  return '<div class="lvLinks" role="navigation" aria-label="Разделы галереи">'+links+'</div>'+chapters;
 }
@@ -167,7 +168,7 @@ function render(){
  </section>
  <section class="frame overview" id="project">
   <div class="aside">${tag('О проекте')}<div class="facts">${[['Объект',p.place],['Город',p.city],['Площадь',p.area?p.area+' м²':''],['Формат',p.status],['Год',p.year]].filter(a=>a[1]).map(([a,b])=>'<div><span>'+a+'</span><span>'+esc(b)+'</span></div>').join('')}</div></div>
-  <div class="story"><h2>${esc(p.intro)}</h2><p>${esc(p.description)}</p>${p.id==='lavrushinsky'?'<p class="lvSource">В галерее собраны 36 визуализаций из Альбома III. В 3D-прогулке доступен Альбом II. Интерьерные визуализации созданы с помощью ИИ по ракурсам 3D-модели. Детали отделки могут отличаться от модели. Геометрия основана на плане застройщика, обмеров квартиры пока нет. Виды Москвы и двора воссозданы приблизительно. Направление можно сверить в разделе «Виды из окон» <a href="https://www.sminex.com/podbor-nedvizhimosti/lavrushinskiy-kvartira-119-000007709" target="_blank" rel="noopener noreferrer">на сайте застройщика</a>.</p>':''}</div>
+  <div class="story"><h2>${esc(p.intro)}</h2><p>${esc(p.description)}</p>${p.id==='lavrushinsky'?'<p class="lvSource">В галерее и 3D-прогулке собраны 36 визуализаций Альбома IV. В комнате девочки можно открыть секретер и увидеть, как устроено место для ноутбука. Интерьерные визуализации созданы с помощью ИИ по ракурсам 3D-модели. Детали отделки могут отличаться от модели. Геометрия основана на плане застройщика, обмеров квартиры пока нет. Виды Москвы и двора воссозданы приблизительно. Направление можно сверить в разделе «Виды из окон» <a href="https://www.sminex.com/podbor-nedvizhimosti/lavrushinskiy-kvartira-119-000007709" target="_blank" rel="noopener noreferrer">на сайте застройщика</a>.</p>':''}</div>
  </section>
  ${p.decisions.length?`<section class="frame solutions" id="solutions">
    <button id="reasonPhoto" class="picture" aria-label="Увеличить изображение"></button>
@@ -270,7 +271,7 @@ function swipe(el,fn){
     });
     parent.postMessage('portfolio-preview',location.origin);
    });
-  }else book=await fetch('catalog.json?v=lv-album3',{cache:'no-cache'}).then(r=>r.json());
+  }else book=await fetch('catalog.json?v=lv-album4',{cache:'no-cache'}).then(r=>r.json());
   render();
   if(preview)$('.brand').href='?preview=1';
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});

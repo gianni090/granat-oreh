@@ -37,6 +37,7 @@ for args in [(50,2.447,4.935,.649,.569,.494,.115,.216,-.17,-.109,1,13),
              (1,4.645,5.002,.648,.501,.481,.105,-.15,-.18,-.106,1,11)]:
  tailored(*args)
 for i,(l,g,name,m,lo,hi) in enumerate(parts):
+ if g in (52,53,55,56):continue
  if 'pillow' not in name.lower() and name!='Velvet cushion':continue
  x,y,z=(np.array(lo)+hi)*.5
  w,d,h=np.array(hi)-lo

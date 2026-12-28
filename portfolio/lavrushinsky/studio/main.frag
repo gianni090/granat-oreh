@@ -58,7 +58,7 @@ vec3 roomReflection(vec3 origin,vec3 ray,float lod){
  else if(p.y<17.25&&p.x>(p.y<13.6?7.:6.22)){
    i=p.y<13.6?6:7;c=i==6?vec3(7.562,12.42,1.47):vec3(7.075,15.34,1.47);b=vec4(i==6?7.04:6.25,9.2,8.14,17.2);
  }else if(p.y<17.25){
-   if(p.x<3.8){i=p.y<12.88?8:10;c=i==8?vec3(2.14,10.75,1.55):vec3(1.96,15.33,1.46);b=vec4(0.,i==8?8.5:12.9,3.8,i==8?12.9:17.2);}
+   if(p.x<3.8){i=p.y<12.88?8:10;c=i==8?vec3(1.97,10.05,1.55):vec3(1.85,15.96,1.46);b=vec4(0.,i==8?8.5:12.9,3.8,i==8?12.9:17.2);}
    else if(p.y<10.9||p.y>14.83){i=15;c=vec3(5.,9.67,1.38);b=vec4(3.8,8.5,6.99,10.9);if(p.y>14.83)p.y-=6.37;}
    else{i=p.y<12.9?9:11;c=i==9?vec3(5.14,11.67,1.5):vec3(5.12,14.01,1.48);b=vec4(3.8,i==9?10.9:12.9,6.37,i==9?12.9:14.83);}
  }else if(p.x<4.6){i=12;c=vec3(2.32,19.58,1.49);b=vec4(0.,17.26,4.54,21.8);}
@@ -86,7 +86,7 @@ void main(){
  vec3 refl=reflect(-v,n);
  float nv=clamp(dot(n,v),0.,1.);
  float fr=pow(1.-nv,4.);
- bool cloth=M==50||M==1||M==6||M==10||M==11||M==31||M==33||M==39||M==44;
+ bool cloth=M==61||M==62||M==50||M==1||M==6||M==10||M==11||M==31||M==33||M==39||M==44;
  float pile=0.;
  bool top=abs(n.z)>.65;
  vec2 uv=top?T.xy:vec2(abs(n.x)>.65?T.y:T.x,T.z);
@@ -197,7 +197,7 @@ void main(){
    col=vec3(.965,.948,.923);
   }
   sheen=.19;
- }else if(M==50||M==31||M==39||M==44||M==1||M==6||M==56||M==42||M==49||M==11||M==12||M==10){
+ }else if(M==61||M==62||M==50||M==31||M==39||M==44||M==1||M==6||M==56||M==42||M==49||M==11||M==12||M==10){
   // Metric, blended projections avoid the sharp axis change on a bolster.
   bool wool=M==56,curl=M==1,vel=M==50;
   vec2 tile=vec2(vel||(!wool&&!curl)?1.:0.,wool||(!vel&&!curl)?1.:0.);
@@ -249,6 +249,17 @@ void main(){
   float paper=.033*rnd(uv*197.)+.013*rnd(uv*11.)+.011*rnd(uv*57.);
   col=(M==8?vec3(.973,.921,.847):vec3(.902,.837,.756))*(1.+paper);
   bump=.00065;relief=paper;sheen=.024;
+ }
+ if(M==63||M==69){
+   relief=(rnd(uv*520.)-.5)*.24+.043*rnd(uv*89.);
+   col*=1.+relief;sheen=.124;bump=.0014;
+ }
+ if(M==67){col*=1.08;sheen=.27;}
+ if(M==65){
+   vec2 q=vec2(P.y,P.z);
+   float rim=abs(length((q-vec2(14.53,.042))*vec2(.75,1.))-1.174);
+   if(P.y<12.)rim=abs(P.z-.88-.045*sin(P.y*21.));
+   col+=vec3(.4,.55,.69)*exp(-45.*rim);sheen=.10;
  }
  if(M==31&&P.y>20.6&&P.y<21.23)col=vec3(.785,.716,.645)+relief*.63;
  if(M==53&&P.x>10.23&&P.y>10.50&&P.y<11.63){col=vec3(.895,.843,.771);bump=0.;sheen=.046;}
@@ -359,6 +370,20 @@ void main(){
  evening+=vec3(.65,.465,.277)*spill*step(.01,toLamp.z);
  float pool=indirect;
  evening+=pool*vec3(.106,.061,.023);
+ // Local bounce from the opal globes and concealed strips in LV06 and LV09.
+ if(P.x<3.7&&P.y>8.62&&P.y<17.17){
+  bool rose=P.y<12.9;
+  vec3 lampPt=rose?vec3(1.82,10.616,2.694):vec3(1.893,15.148,3.29);
+  vec3 ray=lampPt-P;
+  float ceilingFill=(.20+max(0.,dot(n,normalize(ray))))/(1.+.42*dot(ray,ray));
+  float cove=rose?exp(-6.*abs(P.y-8.74)-4.*abs(P.z-.50))*step(abs(P.x-1.744),1.004):0.;
+  float halo=rose?exp(-12.*abs(P.y-12.72)-15.*abs(length(P.xz-vec2(3.068,1.457))-.421)):0.;
+  vec3 niche=vec3(P.x-3.59,max(0.,abs(P.y-14.31)-1.),P.z-1.87);
+  float led=rose?0.:exp(-4.5*length(niche))*(1.-smoothstep(1.86,1.93,P.z));
+  vec3 extra=vec3(1.,.693,.405)*(cove*1.35+halo*1.9+led*2.7+.51*ceilingFill);
+  dayCol+=extra*.77+vec3(.069,.048,.027);
+  evening+=extra;
+ }
  vec3 lit=mix(dayCol,evening,dusk);
  if(cloth){
   // Reduce the coarse grid shadow on cloth, replace near occlusion with
@@ -426,7 +451,7 @@ void main(){
  }
  if(localSpec>.5 && mapMode<.5){
    bool metal=M==3||M==2||M==7||M==17;
-   bool screen=M==28,glass=M==20||M==37||M==45;
+   bool screen=M==28||M==65||M==67,glass=M==20||M==37||M==45;
    bool wood=M==52||M==53||M==54;
    bool stoneTop=M==46||M==40||M==48;
    bool ceramic=M==36||M==16||M==15;
@@ -454,6 +479,10 @@ void main(){
        result=mix(result,env,weight)+weight*.24*hdr;
      }
    }
+ }
+ if(P.x<3.77&&P.y>8.62&&P.y<17.17){
+  if(M==66&&P.x>3.595&&P.z<1.87&&P.y<15.38&&P.y>13.23)result+=vec3(.45,.259,.095)*exp(-3.7*(1.87-P.z))*max(0.,-n.x);
+  if(M==61||M==62||M==63)result+=col*(.065+.09*fr)*ao;
  }
  if(mapMode>.5)result=col*(.92+.19*n.z)*ao;
  result=max(result*1.037-.013,vec3(.0));

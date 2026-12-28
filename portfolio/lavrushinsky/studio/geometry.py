@@ -18,6 +18,7 @@ def rot(v,x,y,X,Y,theta,sc=1,z=0):
  return a
 for i,(l,g,name,mat,lo,hi) in enumerate(parts):
  a=raw[q:q+l];q+=l;x,y,z=(np.array(lo)+hi)*.5
+ if g in (51,52,53,54,55,56):continue
  if g in (8,40) and name=="Folded textile":continue
  if g==41 and name in ("Duvet","Cashmere","Folded edge"):continue
  if "pillow" in name.lower() or name=="Velvet cushion":continue
@@ -195,15 +196,6 @@ for y in [8.,8.72]:box(53,8.55,y,1.52,.435,.032,3.04)
 for z in [2.251,2.77,3.035]:box(52,8.55,8.36,z,.44,.72,.036)
 box(55,8.72,8.36,2.221,.023,.642,.015)
 box(53,10.338,7.652,1.241,.632,.058,2.217);cyl(3,10.29,7.702,1.21,.016,.312)
-# arched botanical head panel
-for i in range(2):
- R=.84-i*.029;Y=12.697-i*.009
- def pp(x,z):return [x,Y,z,0,-1,0]
- for j in range(54):
-  a=j*pi/54;b=(j+1)*pi/54
-  x=1.862+cos(a)*R;X=1.862+cos(b)*R
-  z=2.034+sin(a)*R;Z=2.034+sin(b)*R
-  obj([pp(x,1.116),pp(x,z),pp(X,Z),pp(x,1.116),pp(X,Z),pp(X,1.116)],19 if i else 7)
 # guest powder room
 for x,y,w,d in [(9.54,5.047,2.42,.03),(10.726,5.95,.04,1.815),(9.552,6.839,2.39,.034)]:
  box(9,x,y,1.675,w,d,3.34)
@@ -312,6 +304,7 @@ for x in [6.59,7.145]:box(49,x,19.27,2.224,.416,.35,.274,.006)
 exec(open('furniture.py').read())
 exec(open('joinery.py').read())
 exec(open('hall.py').read())
+exec(open('bedrooms.py').read())
 # Combine indexed surfaces
 vox=np.zeros((80,512,288),'u1');block=np.zeros((512,288),'u1')
 draw=ctypes.CDLL('./voxel.so').draw;draw.argtypes=[ctypes.c_void_p]*3+[ctypes.c_int]*2;draw.restype=None
@@ -336,6 +329,11 @@ for key,group in sorted(groups.items()):
  meta.append([key[0],sidx,len(b),*lo,*hi])
  sv+=len(v);sidx+=len(b)
 print('totals',len(pieces),sv,sidx,vox.sum()//255)
+# swept envelope of the pouf + extended writing flap, kept clear when routing
+for X,Y in [(3.07,11.992),(2.873,10.945)]:
+ yy,xx=np.indices(block.shape)
+ block[((xx+.5)/20-2.5-X)**2+((yy+.5)/20-2-Y)**2 < .226**2]=255
+block[248:268,112:124]=255
 np.save('block.npy',block)
 # avoid false openings into building and outside
 y,x=np.indices(block.shape);X=(x+.5)/20-2.5;Y=(y+.5)/20-2
@@ -364,7 +362,7 @@ raster(V.ctypes.data,I.ctypes.data,len(I),height.ctypes.data)
 shadow=sum(nd.gaussian_filter((height<z*255).astype('f'),sigma)*weight
            for z,sigma,weight in [(.127,1.35,.34),(.31,5.,.28),(.695,12.,.22)])
 from PIL import Image
-Image.fromarray(np.uint8(shadow*255)).save('../assets/contact11.jpg',quality=95)
+Image.fromarray(np.uint8(shadow*255)).save('../assets/contact12.jpg',quality=95)
 V.tofile('v.bin');I.tofile('i.bin');vox.tofile('vox.bin')
 # improve gzip locality
 diff=np.diff(I.astype('i4'),prepend=0).astype('<i4')

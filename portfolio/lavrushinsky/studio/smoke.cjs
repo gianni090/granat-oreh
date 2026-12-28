@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const h=fs.readFileSync('LV119_3D_11_1.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
+const h=fs.readFileSync('LV119_3D_12.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
 const el=()=>({classList:{toggle(){},add(){},remove(){}},dataset:{},style:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false;this.onclose?.()},append(){},querySelectorAll(){return[]},getContext(){return new Proxy({},{get:()=>()=>{}})}});
 const ids=new Map(Array.from(h.split('<script>')[0].matchAll(/ id="(.*?)"/g),v=>[v[1],el()]));
 for(const m of h.matchAll(/id="(view\d+)">([^<]+)<\/script>/g))ids.get(m[1]).textContent=m[2];
@@ -30,6 +30,21 @@ const test=`
   showFrame(i); assert(imageHolder.src.length>12000);$('goToView').onclick();
   assert.equal(roomAt(S.x,S.y),lvFrames[i][0])
  }
+ for(const n of [16,17,18,19,23,24,25,26]){
+  showFrame(n-1);$('goToView').onclick();ui();
+  assert(allowed(S.x,S.y),'camera blocked on '+n);
+  $('album').onclick();assert.equal(page+1,n,'round trip '+n);
+  $('leaveBook').onclick()
+ }
+ jump(21);ui();assert.equal(action,'desk');assert.equal(desk,1);
+ $('object').onclick();assert.equal(desk,0);
+ S.desk=smooth(S.desk,desk,1);ui();assert.equal($('object').textContent,'Открыть секретер');
+ $('album').onclick();assert.equal(page+1,18);$('leaveBook').onclick();
+ $('object').onclick();assert.equal(desk,1);S.desk=smooth(S.desk,desk,1);
+ assert(!allowed(2.85,10.96));
+ $('album').onclick();assert.equal(page+1,19);$('leaveBook').onclick();
+ jump(11);ui();assert.equal(S.desk,0);assert.notEqual(action,'desk');
+ console.log('Both secretary states and eight bedroom angle pairs OK');
  jump(7);ui();assert.equal(S.hallOak,1);$("finish").onclick();assert.equal(S.hallOak,0);$("finish").onclick();assert.equal(S.hallOak,1);$("light").onclick();assert(!dark);
  // Map interaction validation in CSS pixels, independent of resolution.
  canvas.setPointerCapture=()=>{};

@@ -12,7 +12,7 @@ def dress(m,tag):
  put('Metallic',m.metallic)
  put('Roughness',m.roughness)
  velvet=tag==50
- fabric=tag in (1,5,6,10,11,12,31,33,39,42,44,49,50,56)
+ fabric=tag in (1,5,6,10,11,12,31,33,39,42,44,49,50,56,61,62,63)
  walnut=tag in (52,53,54,21,22)
  metal=tag in (2,3,7,17)
  if tag in (20,37,45):

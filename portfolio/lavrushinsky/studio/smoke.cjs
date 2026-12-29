@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const h=fs.readFileSync('LV119_3D_12.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
+const h=fs.readFileSync('LV119_3D_13.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
 const el=()=>({classList:{toggle(){},add(){},remove(){}},dataset:{},style:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false;this.onclose?.()},append(){},querySelectorAll(){return[]},getContext(){return new Proxy({},{get:()=>()=>{}})}});
 const ids=new Map(Array.from(h.split('<script>')[0].matchAll(/ id="(.*?)"/g),v=>[v[1],el()]));
 for(const m of h.matchAll(/id="(view\d+)">([^<]+)<\/script>/g))ids.get(m[1]).textContent=m[2];
@@ -19,7 +19,7 @@ const test=`
   for(let n=0;n<8;n++)sum+=mesh.den[2*x+(n&1)+288*(2*y+(n>>1&1)+512*(2*z+(n>>2)))];
   assert.equal(vol.bytes[base],Math.round(sum/8))
  }
- assert.equal((await inflate('lights')).length,4*144*256*40);
+ assert.equal((await inflate('lights')).length,4*144*256*80);
  preparePaths(mesh.clear);events();
  for(const [hash,n] of [['',1],['#botany',16],['#wave',23],['#study1',19],['#study2',26],['#evening',36]]){
   location.hash=hash;showBook();assert.equal(page+1,n);book.close()
@@ -40,7 +40,8 @@ const test=`
  }
  for(let i=0;i<36;i++){
   showFrame(i); assert(imageHolder.src.length>12000);$('goToView').onclick();
-  assert.equal(roomAt(S.x,S.y),lvFrames[i][0])
+  assert.equal(roomAt(S.x,S.y),lvFrames[i][0]);assert(allowed(S.x,S.y),"blocked "+(i+1));console.log("pose",JSON.stringify([i+1,S.x,S.y,S.a,S.b,S.zoom,S.wash,S.desk,dark]));
+  ui();$('album').onclick();assert.equal(page+1,i+1,'reverse album link '+(i+1));$('leaveBook').onclick();
  }
  for(const n of [16,17,18,19,23,24,25,26]){
   showFrame(n-1);$('goToView').onclick();ui();

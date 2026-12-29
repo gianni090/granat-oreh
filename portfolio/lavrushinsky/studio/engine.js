@@ -36,6 +36,13 @@ function occlusionVolume(den,limit){
  }
  return {size,bytes}
 }
+// Vertical lens shift instead of tilting the sensor for ordinary interior
+// photography. At steep angles blend back to a normal perspective camera.
+function architecturalView(tilt){
+ const q=clamp((Math.abs(tilt)-.235)/.51,0,1);
+ const pitch=tilt*q*q*(3-2*q);
+ return [pitch,Math.tan(pitch-tilt)]
+}
 function getSceneContext(){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
  if(!gl)throw Error('Для этой сцены нужен WebGL 2. Проверьте аппаратное ускорение в браузере.');
@@ -84,7 +91,7 @@ async function gpu(scene,lights,gl=getSceneContext()){
   let tex=texture([0,7,2,8,9,10,11,12,13,14,15][i],k,T,G.CLAMP_TO_EDGE);
   if(!i)fallback=tex;
   let src=pics?pics[i]:await decodeMap(k);
-  const limit=Math.min(maxTexture,compactGPU?(['roomMaps','contactMap','sky'].includes(k)?2048:1024):Infinity);
+  const limit=Math.min(maxTexture,compactGPU?(['roomMaps','contactMap','sky','veneer','fabric','stone','ornament'].includes(k)?2048:1024):Infinity);
   const scale=limit/Math.max(src.width,src.height);
   if(scale<1){
    const tmp=document.createElement('canvas');
@@ -95,7 +102,7 @@ async function gpu(scene,lights,gl=getSceneContext()){
   G.texImage2D(T,0,G.RGB,G.RGB,G.UNSIGNED_BYTE,src);G.generateMipmap(T);
   if(pics)pics[i]=null;
   if(scale<1)src.width=src.height=1;
-  if(aniso)G.texParameterf(T,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(compactGPU?2:8,G.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+  if(aniso)G.texParameterf(T,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(compactGPU?4:16,G.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
  }
  texture(1,'noiseMap',T,G.REPEAT);const noise=new Uint8Array(65536);let seed=1234567;
  for(let i=0;i<noise.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;noise[i]=seed>>>24}
@@ -105,7 +112,7 @@ async function gpu(scene,lights,gl=getSceneContext()){
  G.texImage3D(G.TEXTURE_3D,0,G.R8,...volume.size,0,G.RED,G.UNSIGNED_BYTE,volume.bytes);
  G.generateMipmap(G.TEXTURE_3D);
  texture(4,'lamps',G.TEXTURE_3D,G.CLAMP_TO_EDGE,false);
- G.texImage3D(G.TEXTURE_3D,0,G.RGBA8,144,256,40,0,G.RGBA,G.UNSIGNED_BYTE,lights);
+ G.texImage3D(G.TEXTURE_3D,0,G.RGBA8,144,256,80,0,G.RGBA,G.UNSIGNED_BYTE,lights);
  G.useProgram(main.p);G.uniform1f(main.u('localSpec'),1);
  const sw=Math.min(compactGPU?2048:4096,maxTexture);
  let sunTex=texture(5,'shade',T,G.CLAMP_TO_EDGE,false);
@@ -117,7 +124,15 @@ async function gpu(scene,lights,gl=getSceneContext()){
  ok();G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);
  G.viewport(0,0,sw,sw/2);G.useProgram(shadow.p);G.clear(G.DEPTH_BUFFER_BIT);
  const end=info.ranges.find(x=>x[0])[1];
- G.drawElements(G.TRIANGLES,end,G.UNSIGNED_INT,0);
+ const shadowShift=new Float32Array(32);
+ function castShadow(){
+  G.bindFramebuffer(G.FRAMEBUFFER,fb);G.viewport(0,0,sw,sw/2);
+  G.useProgram(shadow.p);G.clear(G.DEPTH_BUFFER_BIT);
+  G.uniform2fv(shadow.u('shift[0]'),shadowShift);
+  G.drawElements(G.TRIANGLES,end,G.UNSIGNED_INT,0);
+  G.bindFramebuffer(G.FRAMEBUFFER,null)
+ }
+ castShadow();
  const mirror=texture(6,'mirror',T,G.CLAMP_TO_EDGE,false);
  const mf=G.createFramebuffer(),depth=G.createRenderbuffer();
  let mw=0,mh=0;
@@ -134,13 +149,13 @@ async function gpu(scene,lights,gl=getSceneContext()){
  G.useProgram(main.p);G.uniform3fv(main.u('palette[0]'),new Float32Array(info.pal.flat()));
  const shifts=new Float32Array(32),zero=[0,0,0,0];
  const chunks=info.ranges.map(([a,s,l,x,y,z,X,Y,Z])=>({a,s,l,c:[(x+X)/2,(y+Y)/2,(z+Z)/2],r:(z<.03&&Z>2.32?1.08:.18)+hypot(X-x,Y-y,Z-z)*.5}));
- let currentHall=1;function render(cam,right,up,forward,lens,dusk,model,plane,clip,w,h){
+ let currentHall=1,shiftY=0;function render(cam,right,up,forward,lens,dusk,model,plane,clip,w,h){
   G.viewport(0,0,w,h);G.clearColor(.949,.932,.892,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
   for(let prog of [sky,main]){
    if(model&&prog===sky)continue;
    G.useProgram(prog.p);G.uniform3fv(prog.u('eye'),cam);G.uniform3fv(prog.u('rightV'),right);
    G.uniform3fv(prog.u('upV'),up);G.uniform3fv(prog.u('fwd'),forward);G.uniform2fv(prog.u('lens'),lens);
-   G.uniform1f(prog.u('dusk'),dusk);if(prog===sky)G.drawArrays(G.TRIANGLES,0,3)
+   G.uniform1f(prog.u('rise'),shiftY);G.uniform1f(prog.u('dusk'),dusk);if(prog===sky)G.drawArrays(G.TRIANGLES,0,3)
   }
   G.uniform2fv(main.u('shift[0]'),shifts);G.uniform1f(main.u('hallOak'),currentHall);G.uniform4fv(main.u('mirrorPlane'),plane);G.uniform4fv(main.u('clipper'),clip);G.uniform2f(main.u('viewport'),w,h);G.uniform1f(main.u('mapMode'),model?1:0);
   const items=chunks.filter(o=>{
@@ -151,7 +166,9 @@ async function gpu(scene,lights,gl=getSceneContext()){
    }
    if(z<-o.r)return false;
    if(dot(o.c,clip)+clip[3]<-o.r)return false;
-   if(Math.abs(dot(d,right))*lens[0]>z+o.r*hypot(1,lens[0])||Math.abs(dot(d,up))*lens[1]>z+o.r*hypot(1,lens[1]))return false;
+   if(Math.abs(dot(d,right))*lens[0]>z+o.r*hypot(1,lens[0]))return false;
+   const vertical=dot(d,up)*lens[1]+z*shiftY;
+   if(vertical>z+o.r*hypot(1-shiftY,lens[1])|| -vertical>z+o.r*hypot(1+shiftY,lens[1]))return false;
    if(cam[1]<7.72&&o.c[1]-o.r>11.8)return false;
    if(cam[1]>13&&o.c[1]+o.r<5.4&&cam[0]<6.1)return false;
    o.z=z;return true
@@ -166,11 +183,18 @@ async function gpu(scene,lights,gl=getSceneContext()){
  }
  const mirrorVec=(v,n,c=0)=>{let l=2*(dot(v,n)+c);return v.map((x,j)=>x-l*n[j])};
  return function draw(state){currentHall=state.hallOak??1;
-  const w=canvas.width,h=canvas.height,{x,y,a,b,z,model,zoom,dusk,open,panel,wash}=state;
+  const w=canvas.width,h=canvas.height,{x,y,a,b:tilt,z,model,zoom,dusk,open,panel,wash}=state;
+  const [b,off]=model?[tilt,0]:architecturalView(tilt);
   let cam=[x,y,z],right=[cos(a),sin(a),0],up=[-sin(a)*sin(b),cos(a)*sin(b),cos(b)],forward=[sin(a)*cos(b),-cos(a)*cos(b),sin(b)];
-  let lens=[zoom*clamp(h/w*1.6,.91,1.48),0];lens[1]=lens[0]*w/h;
+  let lens=[zoom*clamp(h/w*1.6,.91,1.48),0];lens[1]=lens[0]*w/h;shiftY=off*lens[1];
   for(let i=0;i<10;i++){let k=model?1:open[i];shifts[i*2+2]=info.doors[i][2]*k;shifts[i*2+3]=info.doors[i][3]*k}
   shifts[22]=-1.194*panel;shifts[24]=1.194*panel;shifts[26]=shifts[28]=wash;shifts[30]=state.desk||0;
+  // Refresh the sun map at the end of each hinge or sliding motion.
+  // Never leave an invisible door casting shadows after opening it.
+  if(!model && dusk<.995 && shifts.some((v,i)=>Math.abs(v-shadowShift[i])>.0001)){
+   const stable=open.every(q=>q===0||q===1)&&[wash,panel,state.desk||0].every(q=>q===0||q===1);
+   if(stable){shadowShift.set(shifts);castShadow()}
+  }
   let mirrorPlane=zero;
   if(model){
    lens=modelLens(state,innerWidth,innerHeight);
@@ -179,7 +203,7 @@ async function gpu(scene,lights,gl=getSceneContext()){
    const candidates=mirrors.map(m=>{let d=[m[4]-x,m[5]-y,0],l=hypot(...d),alignment=dot(d,forward)/l;return {m,l,score:alignment-l*.15,ok:l<4.2&&alignment>.14&&dot(cam,m)+m[3]>.03}}).filter(c=>c.ok).sort((a,b)=>b.score-a.score);
    if(candidates.length){
     const n=candidates[0].m.slice(0,4);mirrorPlane=n;
-    const ratio=Math.min(1,(compactGPU?720:1152)/Math.max(w,h));sizeMirror(Math.ceil(w*ratio),Math.ceil(h*ratio));
+    const ratio=Math.min(1,(compactGPU?1024:1800)/Math.max(w,h));sizeMirror(Math.ceil(w*ratio),Math.ceil(h*ratio));
     G.bindTexture(T,fallback);
     render(mirrorVec(cam,n,n[3]),mirrorVec(right,n),mirrorVec(up,n),mirrorVec(forward,n),lens,dusk,false,zero,[n[0],n[1],0,n[3]-.028],mw,mh);
     G.bindFramebuffer(G.FRAMEBUFFER,null);G.bindTexture(T,mirror)

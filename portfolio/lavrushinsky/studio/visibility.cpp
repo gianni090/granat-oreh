@@ -21,7 +21,7 @@ struct Vertex {
  uint16_t p[3]; uint8_t n[3],m,g,t;
  Vec pos()const{return {p[0]/2400.f,p[1]/2400.f,p[2]/2400.f};}
  Vec norm()const{return Vec{n[0]-127.f,n[1]-127.f,n[2]-127.f}.unit();}
- bool fabric()const{return m==50||m==1||m==6||m==10||m==11||m==31||m==33||m==39||m==44;}
+ bool fabric()const{return m==61||m==62||m==50||m==1||m==6||m==10||m==11||m==31||m==33||m==39||m==44;}
 };
 static_assert(sizeof(Vertex)==12);
 struct Tri{Vec a,b,c,mid;};
@@ -79,7 +79,7 @@ extern "C" void bake_visibility(Vertex* v,int nv,const uint32_t* ix,int ni){
   scene.tris.push_back({a,b,c,(a+b+c)*(1.f/3)});
  }
  scene.build(0,scene.tris.size());
- array<Vec,48> rays;
+ array<Vec,64> rays;
  for(int j=0;j<int(rays.size());j++){
   float r=sqrtf((j+.5f)/rays.size()),phi=j*2.39996323f;
   rays[j]={r*cosf(phi),r*sinf(phi),sqrtf(1-r*r)};

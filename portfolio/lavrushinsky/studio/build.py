@@ -24,8 +24,8 @@ if '--mesh' in sys.argv:
  run('g++','-O3','-ffast-math','-fopenmp','field.cpp','-o','field')
  run('./field')
  run(sys.executable,'bake.py')
- shutil.copyfile(W/'scene.gz',A/'mesh12.bin')
- shutil.copyfile(W/'lights.gz',A/'light12.bin')
+ shutil.copyfile(W/'scene.gz',A/'mesh13.bin')
+ shutil.copyfile(W/'lights.gz',A/'light13.bin')
  shutil.copyfile(W/'info.json','scene.json')
 engine=txt('engine.js')
 route=txt('route.js').replace('__ROOMS__',dump(rooms))
@@ -36,18 +36,17 @@ pairs=[5,7,8,6,12,3,1,14,16,20,21,23,27,28,30,33,34,11,32,35,3,19,26,9,10,7]
 assert len(photos)==36 and len(pairs)==26
 gallery=txt('gallery.js').replace('__FRAMES__',dump(photos)).replace('__PAIRS__',dump(pairs))
 glsl={p.name:p.read_text() for p in Path('.').iterdir() if p.suffix in ('.vert','.frag')}
-albumPaths=['album%d/%02d.webp'%(4 if room in (6,9) else 3,i+1) for i,(room,_) in enumerate(photos)]
+albumPaths=['album5/%02d.webp'%(i+1) for i in range(len(photos))]
 def page(online):
- html=txt('walk.html').replace('__ALBUM__','<button id="album" aria-label="Альбом IV" title="Сравнить с альбомом">__album__<span class="collapse">Альбом IV</span></button>').replace('__BACK__','<button id="fallbackGallery">Смотреть альбом</button>')
- link='compare11/' if online else 'LV119_Review_11.html'
- html=html.replace('__REVIEW__','<a class="review" href="'+link+'">Архив · сравнить Web 10 и 11 ↗</a>' if online else '')
+ html=txt('walk.html').replace('__ALBUM__','<button id="album" aria-label="Альбом V" title="Сравнить с альбомом">__album__<span class="collapse">Альбом V</span></button>').replace('__BACK__','<button id="fallbackGallery">Смотреть альбом</button>')
+ html=html.replace('__REVIEW__','')
  html=html.replace('<noscript>',txt('gallery.inc')+'<noscript>')
  html=html.replace('</style>',txt('gallery.css')+'\n'+'\n'.join('/* '+p.read_text()+' */' for p in (root/'fonts').glob('*.txt'))+'\n</style>')
  for i in icons:html=html.replace('__'+i+'__',ic(i))
- for key,val in {'MARK':txt(root/'mark.svg'),'CG':enc(root/'fonts/cormorant-garamond.woff'),'MAN':enc(root/'fonts/manrope.woff'),'PLAN':enc(root/'plan12.png'),'COVER':enc(web/'v09/cover.webp')}.items():html=html.replace('__'+key+'__',val)
+ for key,val in {'MARK':txt(root/'mark.svg'),'CG':enc(root/'fonts/cormorant-garamond.woff'),'MAN':enc(root/'fonts/manrope.woff'),'PLAN':enc(root/'plan12.png'),'COVER':enc(web/'album5/05.webp')}.items():html=html.replace('__'+key+'__',val)
  e=engine;g=gallery
  paths={k:'assets/'+v+'09.jpg' for k,v in assets.items()}
- paths.update(nightMaps='assets/night12.jpg',contactMap='assets/contact12.jpg',roomMaps='assets/rooms12.jpg',scene='assets/mesh12.bin',lights='assets/light12.bin')
+ paths.update(nightMaps='assets/night13.jpg',contactMap='assets/contact13.jpg',roomMaps='assets/rooms13.jpg',scene='assets/mesh13.bin',lights='assets/light13.bin')
  if online:
   e=e[:e.index('function bytes(')]+"""async function inflate(k){
    const r=await fetch(assets[k]);if(!r.ok)throw Error('Не удалось получить '+assets[k]);
@@ -56,7 +55,7 @@ def page(online):
   """+e[e.index('function unpack('):]
   e=e.replace("im.src='data:image/jpeg;base64,'+assets[k]","im.src=assets[k]")
   g=g.replace("'data:image/webp;base64,'+$('view'+page).textContent",dump(albumPaths)+"[page]")
-  urls={k:v+'?v=12' for k,v in paths.items()}
+  urls={k:v+'?v=13' for k,v in paths.items()}
  else:
   urls={k:enc(web/v) for k,v in paths.items()}
   html=html.replace('<script>', ''.join('<script type="application/octet-stream" id="view%d">%s</script>'%(i,enc(web/albumPaths[i])) for i in range(36))+'<script>')
@@ -69,5 +68,5 @@ def page(online):
  return html
 dest=web/'tour.html'
 dest.write_text(page(True))
-if '--offline' in sys.argv:Path('LV119_3D_12.html').write_text(page(False))
+if '--offline' in sys.argv:Path('LV119_3D_13.html').write_text(page(False))
 print('Built', dest.resolve())

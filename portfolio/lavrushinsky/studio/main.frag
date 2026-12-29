@@ -20,25 +20,34 @@ float occ(vec3 v,float level){
  float base=textureSize(density,0).y==256?1.:0.;
  return textureLod(density,v,max(0.,level-base)).r;
 }
+// Two stacked 10 cm fields. Clamp in texel space so their edges never bleed.
+vec4 sampleField(vec3 q,float layer){
+ return textureLod(lamps,vec3(q.xy,.5*(layer+clamp(q.z,.0125,.9875))),0.);
+}
+vec4 lightAt(vec3 q){return sampleField(q,0.);}
 float sunshadow(vec3 p){
  vec3 k=vec3((p.y-p.x*.43+8.)/32.,(p.z+p.x*.58+2.5)/12.,(p.x+3.)/16.);
  vec2 r=1./vec2(textureSize(shade,0));
  k.z-=.00085;
  float vis=0.;
- for(int i=0;i<8;i++){
-   float ang=float(i)*2.399963,dr=sqrt(float(i)+.5)*mix(.72,2.18,smoothstep(.15,4.5,p.x));
+ // Even disc in light space. Match the penumbra width across texture sizes.
+ float radius=mix(1.55,5.4,smoothstep(.12,5.6,p.x))*float(textureSize(shade,0).x)/4096.;
+ for(int i=0;i<14;i++){
+   float ang=(float(i)+.23)*2.399963,dr=sqrt((float(i)+.5)/14.)*radius;
    vis+=texture(shade,k+vec3(r*vec2(cos(ang),sin(ang))*dr,0.));
  }
- return vis*.125;
+ return vis/14.;
 }
 uniform highp sampler2D veneer,fabric,toile,stone,ornament;
 uniform float hallOak;
 vec3 swatch(highp sampler2D atlas,vec2 a,vec2 tile){
  vec2 p=1.-abs(mod(a,2.)-1.);
- vec2 dx=dFdx(a)*.477,dy=dFdy(a)*.477;
- if(length(dx)>.056)dx=vec2(.007,0.);
- if(length(dy)>.056)dy=vec2(0.,.007);
  float inset=.024;
+ vec2 slope=(.5-2.*inset)*(1.-2.*step(vec2(1.),mod(a,2.)));
+ vec2 dx=dFdx(a)*slope,dy=dFdy(a)*slope;
+ // Limit only the atlas boundary footprint, retaining the anisotropy direction.
+ dx*=min(1.,.049/max(.000001,length(dx)));
+ dy*=min(1.,.049/max(.000001,length(dy)));
  return textureGrad(atlas,.5*tile+inset+(.5-2.*inset)*p,dx,dy).rgb;
 }
 uniform highp sampler2D roomMaps,contactMap,nightMaps;
@@ -81,7 +90,7 @@ void main(){
  if(M==8&&P.x>6.41&&P.x<7.09&&P.y>4.83&&P.y<5.51&&P.z>.19&&P.z<3.13)discard;
  if(dot(vec4(P,1.),clipper)<-.002)discard;
  if(mapMode>.5&&(P.z>2.65||M==4))discard;
- vec3 n=normalize(N),v=normalize(eye-P);
+ vec3 n=normalize(N+vec3(0.,0.,.000001)),v=normalize(eye-P);
  if(dot(v,n)<0.)n=-n;
  vec3 refl=reflect(-v,n);
  float nv=clamp(dot(n,v),0.,1.);
@@ -215,14 +224,14 @@ void main(){
   relief+=.08*fine;
   bump=wool?.0019:vel?.0011:curl?.0024:.0013;
   if(vel){
-   col=vec3(.343,.068,.107);
+   col=vec3(.304,.047,.082);
    // Dye follows the pile. The broad sheen lobe is lit below, never emissive.
    pile=nap+.21*dot(n,normalize(vec3(.1,.45,.9)));
-   col*=1.+.29*nap+1.23*relief;
+   col*=1.+.37*nap+1.16*relief;
   }else{
    if(curl)col=vec3(.887,.819,.738);
-   if(M==11&&P.x>7.&&P.y<5.)col=vec3(.419,.286,.217);
-   if(M==11&&P.y>19.38&&P.y<20.8)col=vec3(.482,.365,.288);
+   if(M==11&&P.x>7.&&P.y<5.)col=vec3(.519,.398,.316);
+   if(M==11&&P.y>19.38&&P.y<20.8)col=vec3(.413,.302,.232);
    col*=1.+relief*(curl?.74:wool?.98:.78)+.084*nap;
   }
   sheen=.006;
@@ -239,7 +248,16 @@ void main(){
     outColor=vec4(mix(vec3(.686,.664,.623),vec3(1.,.924,.776),dusk),1.);
     return;
   }
-  vec3 milk=mix(vec3(1.,.855,.653),vec3(1.,.976,.896),max(0.,dot(n,v)));
+  float pearly=pow(nv,.62);
+  vec3 milk=mix(vec3(.929,.779,.581),vec3(1.,.975,.893),pearly);
+  if(M==32){
+   milk*=.956+.039*max(.0,-n.z)+.043*dusk;
+   if(P.z>2.66&&P.y>19.1&&P.y<20.1&&P.x>1.82&&P.x<2.8){
+    float radius=length(P.xy-vec2(2.31,19.614));
+    milk*=.87+.09*exp(-40.*abs(radius-.204))+.055*dusk;
+   }
+  }
+  else milk+=vec3(.03,.022,.01);
   outColor=vec4(milk+.04*max(n.z,0.),1.);return;
  }else if(M==28||M==45){
   col+=vec3(.039,.032,.025)*(refl.z+.7);sheen=.21;
@@ -250,8 +268,19 @@ void main(){
   col=(M==8?vec3(.973,.921,.847):vec3(.902,.837,.756))*(1.+paper);
   bump=.00065;relief=paper;sheen=.024;
  }
+ if((M==18||M==8||M==41||M==4||M==68)&&!passage){
+   float plaster=.022*rnd(uv*225.)+.012*rnd(uv*55.)+.010*rnd(uv*5.);
+   col*=1.+plaster;
+   if(M!=8){bump=.0007;relief=plaster;}
+   sheen+=.008;
+ }
+ if(M==70){
+  relief=.039*rnd(uv*115.);
+  col=vec3(.43,.542,.569)*(.942+.092*P.z+relief);
+  bump=.00065;sheen=.27;
+ }
  if(M==63||M==69){
-   relief=(rnd(uv*520.)-.5)*.24+.043*rnd(uv*89.);
+   relief=rnd(uv*520.)*.12+.063*rnd(uv*89.)+.032*rnd(uv*26.);
    col*=1.+relief;sheen=.124;bump=.0014;
  }
  if(M==67){col*=1.08;sheen=.27;}
@@ -295,7 +324,32 @@ void main(){
   col=mix(col,nut*(M==52?1.355:1.04)+vec3(.024,.022,.021),amount);sheen=.144;
  }
  if(M==45&&P.x<6.&&P.y>4.7&&P.y<5.35){col=vec3(.018,.051,.131)+vec3(.06,.13,.25)*fr+.12*pow(abs(refl.y),10.);sheen=.85;}
- if(M==34&&P.y<3.&&P.x<6.){col=vec3(.54,.048,.095)+rnd(P.xy*56.)*.05;sheen=.31;}
+ if(M==34&&P.y<3.&&P.x<6.){
+  float blush=.5+.46*sin(P.x*62.+P.y*58.+P.z*39.);
+  col=mix(vec3(.287,.014,.028),vec3(.68,.077,.049),blush)+rnd(uv*135.)*.028;
+  sheen=.31;
+ }
+ // Continuous stone from the top to the splashback. Irregular vein
+ // widths, mineral inclusions and secondary strands at real-world scale.
+ bool redStone=P.x>10.14&&P.x<10.76&&P.y>5.19&&P.y<6.63&&P.z<1.17;
+ bool blueStone=P.y>13.&&P.y<13.85&&P.x>4.88&&P.x<6.1;
+ if(M==46&&(redStone||blueStone)){
+  vec2 q=redStone?vec2(P.y-5.91,P.z-P.x+9.64):vec2(P.x-5.41,P.z+P.y-14.08);
+  float branch=rnd(q*3.47)+.4*rnd(q*11.31)+.17*rnd(q*39.4)+.07*rnd(q*121.);
+  float grain=rnd(q*190.);
+  float mainVein=q.y+(redStone?.35:-.41)*q.x+.24*branch;
+  float t=abs(mainVein+(redStone?.11:-.09));
+  float trace=abs(mainVein+.086+.093*rnd(q*7.)-.061*rnd(q*24.));
+  float hair=abs(q.x+.52*q.y+.37*branch-.37);
+  float strength=.63+.33*rnd(q*14.)+.30*grain;
+  float width=(redStone?.013:.032)*max(.23,.87+branch);
+  float line=1.-smoothstep(.002,width+.013+fwidth(t),t);
+  float pigment=strength*(line+.47*exp(-20.*t)+.72*exp(-103.*trace)+.55*exp(-125.*hair));
+  pigment+=.36*smoothstep(.04,.22,-relief);
+  vec3 base=mix(col,vec3(.931,.894,.853),.50)+.04*grain;
+  col=mix(base,redStone?vec3(.398,.082,.135):vec3(.075,.143,.225),clamp(pigment,0.,.94));sheen=.156;
+ }
+ if(M==71){col=vec3(.332,.154,.049)+vec3(.12,.06,.02)*fr;sheen=.36;}
  if(M==5&&P.x>9.8&&P.y<5.){col=vec3(.56,.65,.696);sheen=.14;}
 
  if(M==10&&P.z>.012&&P.z<3.23&&(P.x<.27||P.y<.27)){
@@ -305,7 +359,7 @@ void main(){
  if(P.x>4.85){col=vec3(.077,.13,.228)*(.92+.08*cos(uv.x*318.));sheen=.19;}
  else col=vec3(.812,.736,.665)*(.932+.068*cos(uv.x*140.));
  }
- if(M==46&&P.y>13.&&P.y<13.85&&P.x>4.88&&P.x<6.1)col=mix(col,vec3(.106,.151,.239),smoothstep(.052,.185,-relief));
+
  if(bump>0.){
   vec3 u=dFdx(P),w=dFdy(P);
   vec3 a=cross(w,n),b=cross(n,u);
@@ -333,8 +387,8 @@ void main(){
  }
  ao*=clamp(1.026-.083*sideOccl,.754,1.);
  ao=pow(ao,.81);
- vec4 lightMap=texture(lamps,loc+r*.104);
- float glow=texture(lamps,loc+r*.038).r;
+ vec4 lightMap=lightAt(loc+r*.104);
+ float glow=lightAt(loc+r*.038).r;
  float bounce=lightMap.g,indirect=lightMap.b,access=lightMap.a;
  ao*=mix(.856,1.026,smoothstep(.07,.88,access));
  vec3 lightDir=normalize(vec3(-1.,-.43,.58));
@@ -347,15 +401,15 @@ void main(){
  float side=max(0.,dot(n,normalize(vec3(-.84,-.43,.14))));
  float window=day*(.292+.50*side+.237*ceiling);
  // Sample the diffuse field towards each window bank to recover direction.
- float across=texture(lamps,loc+vec3(-.34,0.,.11)*scl).g;
- float along=texture(lamps,loc+vec3(0.,-.34,.11)*scl).g;
+ float across=lightAt(loc+vec3(-.34,0.,.11)*scl).g;
+ float along=lightAt(loc+vec3(0.,-.34,.11)*scl).g;
  window+=.14*(max(-n.x,0.)*(across-bounce)+max(-n.y,0.)*(along-bounce));
  float lamp=.50*glow+.18*ceiling+.59*indirect;
  if(kitchen)lamp*=mix(.48,1.,dusk);
  if(P.x>8.3&&P.x<10.75&&P.y>7.02&&P.y<9.05)lamp+=.23+.46*exp(-abs(P.y-7.5)*1.6);
  if(P.x>8.3&&P.x<10.75&&P.y>5.02&&P.y<6.86)lamp+=.21;
  vec3 dayCol=vec3(.488,.462,.442)+window*vec3(1.24,1.28,1.36)+lamp*vec3(.53,.43,.315);
- dayCol+=sun*vec3(.529,.473,.389);
+ dayCol+=sun*vec3(.731,.653,.516);
  vec3 evening=vec3(.285,.245,.21)+vec3(.15,.202,.328)*window+vec3(1.16,.85,.53)*(lamp+.17);
  // Soft directional fill from the long and return banks of glazing
  vec3 fromSide=normalize(vec3(-1.,.04,.42));
@@ -384,10 +438,23 @@ void main(){
   dayCol+=extra*.77+vec3(.069,.048,.027);
   evening+=extra;
  }
+ // Bounce colour is traced against the albedo of the actual hit, including
+ // the oak floor, walnut, rose fabric and smoked glass. Decode square-root RGB.
+ vec3 transfer=sampleField(loc+r*.135,1.).rgb*(255./435.);
+ float yTransfer=dot(transfer,vec3(.25,.63,.12));
+ vec3 tintBounce=(transfer-yTransfer)*.93+vec3(.29*yTransfer);
+ dayCol+=tintBounce+vec3(.038,.041,.046);
+ evening+=tintBounce*.24+vec3(.021,.016,.012);
+ // Grazing daylight and directional relief on cornice returns.
+ if(M==8||M==18||M==41||M==68||M==4){
+  float edgeLight=dot(n,normalize(vec3(-.72,-.44,-.38)));
+  dayCol+=vec3(.067,.064,.061)+.084*edgeLight+vec3(.018,.021,.028)*facingGlass;
+  evening+=vec3(.062,.048,.032)*(.68+edgeLight);
+ }
  vec3 lit=mix(dayCol,evening,dusk);
  if(cloth){
   // Reduce the coarse grid shadow on cloth, replace near occlusion with
-  // precomputed visibility over 48 rays, including adjacent cushions.
+  // precomputed visibility over 64 rays, including adjacent cushions.
   ao=mix(ao,1.,.36)*mix(.56,1.,sqrt(max(0.,visibility)));
  }
  vec3 spec=vec3(1.,.92,.79)*(.63*pow(max(0.,dot(refl,lightDir)),13.)+.23*fr);
@@ -400,7 +467,9 @@ void main(){
   vec2 grout=abs(fract(uv*vec2(14.,4.))-.5);
   col+=smoothstep(.458,.499,max(grout.x,grout.y))*.12;
  }
- if(M==36){sheen=.27;col+=.043;}
+ if(M==36){sheen=.24;col+=.063;
+  if(P.z<.895&&P.z>.647)lit+=vec3(.12,.123,.137);
+ }
  if(passage){
   // Separate warm spill from picture rail, wall sconces and skirting
   vec3 A=P-vec3(7.145,11.,1.69),D=P-vec3(6.361,14.61,1.69);
@@ -412,7 +481,11 @@ void main(){
   float down=.5+.5*cos((P.y-12.40)*3.29);
   lit+=vec3(.96,.75,.49)*(.318*candle+.39*beam+.64*skirting+.095*down);
   lit+=vec3(.083,.084,.085)*(1.-dusk);
-  ao=mix(ao,1.,.112);
+  ao=mix(ao,1.,.165);
+ }
+ if(P.x>=8.17&&P.y>9.14&&P.y<11.63){
+   vec3 down=(P-vec3(9.05,10.43,2.4))*vec3(1.38,1.37,.51);
+   lit+=vec3(.41,.364,.298)/(.82+dot(down,down))+.036;
  }
  vec3 result=(col*lit+sheen*spec)*ao;
  if(cloth){
@@ -433,14 +506,24 @@ void main(){
   }
   if(M==10&&(P.x<.29||P.y<.29))result+=vec3(.102,.079,.057)*(1.-dusk)*ao;
  }
+ if(P.y>8.62 && P.y<17.16 && P.x<3.71){
+   if(M==6)result*=.916;
+   if(M==61)result*=vec3(.874,.865,.904);
+   if(M==62)result+=.026*pow(1.-nv,1.8);
+ }
  if(M==37&&P.z>1.92){
    float facet=pow(1.-nv,2.);
-   opacity=.19+.57*facet;
+   opacity=.266+.55*facet;
    vec3 tint=mix(vec3(.69,.718,.746),vec3(.92,.771,.592),dusk);
    result=tint*(.81+.22*facet)+.17*spec;
  }
  if(M>=57&&M<=60)result=mix(result,col*vec3(1.,.959,.887)*mix(.919,.734,dusk),.52);
  if(M==56&&P.y<8.46)result=result*1.07+vec3(.105,.103,.096)*ao;
+ // Multi-scale grazing highlights on the glossy blue side tables.
+ if(M==45&&P.x<6.&&P.y>4.7&&P.y<5.35){
+  float thickness=pow(max(0.,1.-nv),1.25);
+  result+=vec3(.008,.066,.132)*(.34+thickness+.28*n.z);
+ }
  if(M==35&&kitchen&&top)result+=max(0.,refl.z)*.056;
  result+=vec3(.083,.059,.030)*glow;
  // Horizontal receivers only. The contact mask comes from the same
@@ -469,9 +552,28 @@ void main(){
      else if(glass){
        if(M==45)result=result*.46+env*(.099+.21*fres)+.092*hdr;
        if(M==37){
-         float sparkle=pow(max(0.,dot(refl,normalize(vec3(-.6,.24,.77)))),14.);
-         result=mix(result,env+.47*hdr,.59)+vec3(1.,.858,.66)*(.146+.47*sparkle+.23*fres);
-         opacity+=.23*smoothstep(.67,.92,shine);
+         float sparkle=pow(max(0.,dot(refl,normalize(vec3(-.6,.24,.77)))),26.);
+         vec3 transmitted=roomReflection(P,refract(-v,n,.659),1.25);
+         result=mix(result,transmitted,.46);
+         if(P.y<7. && P.y>5.5 && P.x>2.&&P.x<4.8){
+          // Edge reflections follow the cuts in each suspended pane.
+          float rim=abs(P.z-2.49);
+          vec3 here=vec3(P.x-3.36,P.y-6.318,P.z-2.49);
+          float t=atan(here.y/.348,here.x/.818);
+          t=.08+.52359878*floor((t-.08)/.52359878+.5);
+          vec2 off=here.xy-vec2(.818*cos(t),.348*sin(t));
+          float edge=abs((here.z-.049*sin(t*3.+.4))/.236);
+          float spin=.52*cos(t)+.25*sin(t*4.);
+          float along=abs(dot(off,vec2(cos(spin),sin(spin)))/.226);
+          float cut=1.-smoothstep(.014,.036+fwidth(along),abs(along+edge-1.));
+          float darkFace=smoothstep(.15,.55,abs(refl.x));
+          result*=.78+.22*darkFace;
+          opacity+=cut*.36;
+          sparkle+=cut*.48;
+          sparkle+=.38*exp(-21.*rim)*(.26+.74*abs(n.y));
+         }
+         result=mix(result,env+.68*hdr,.49)+vec3(1.,.869,.702)*(.125+.82*sparkle+.34*fres);
+         opacity=min(.96,opacity+.38*smoothstep(.61,.93,shine)+.29*sparkle);
        }
        if(M==20)result=mix(result,env,.62);
      }else{
@@ -485,9 +587,9 @@ void main(){
   if(M==61||M==62||M==63)result+=col*(.065+.09*fr)*ao;
  }
  if(mapMode>.5)result=col*(.92+.19*n.z)*ao;
- result=max(result*1.037-.013,vec3(.0));
+ result=max(result*1.073-.029,vec3(.0));
  result=mix(result,vec3(dot(result,vec3(.28,.61,.11))),.034);
- result+=.0032*rnd(gl_FragCoord.xy);
+ result+=.0023*rnd(gl_FragCoord.xy);
  vec3 shoulder=max(result-.718,vec3(0.));
  result=min(result,vec3(.718))+shoulder/(1.+shoulder/.282);
  outColor=vec4(result,opacity);

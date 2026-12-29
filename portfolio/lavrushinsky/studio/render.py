@@ -35,11 +35,11 @@ def tex(unit,k,src,w=0,h=0,z=0,wrap=33071,mips=True):
  err();return t
 gl.glPixelStorei(3317,1)
 tex(11,'ornament','walk/relief.jpg');tex(12,'stone','walk/stone.jpg');tex(10,'toile','walk/toile.jpg');tex(8,'veneer','walk/wood.jpg');tex(9,'fabric','walk/cloth.jpg');tex(2,'sky','walk/moscow.jpg');tex(7,'botany','walk/botany.jpg');tex(0,'art','walk/art.jpg');tex(1,'noiseMap',None,wrap=10497);
-tex(3,'density','vox.bin',288,512,80);tex(4,'lamps','field.bin',144,256,40,mips=False)
+tex(3,'density','vox.bin',288,512,80);tex(4,'lamps','field.bin',144,256,80,mips=False)
 capture='CAPTURE' in os.environ
-tex(13,'roomMaps','walk/stone.jpg' if capture else '../assets/rooms12.jpg')
-tex(15,'nightMaps','walk/stone.jpg' if capture else '../assets/night12.jpg')
-tex(14,'contactMap','../assets/contact12.jpg')
+tex(13,'roomMaps','walk/stone.jpg' if capture else '../assets/rooms13.jpg')
+tex(15,'nightMaps','walk/stone.jpg' if capture else '../assets/night13.jpg')
+tex(14,'contactMap','../assets/contact13.jpg')
 gl.glUseProgram(ma);f(ma,'localSpec',0 if capture else 1)
 shadow=tex(5,'shade',None,4096,2048,mips=False);mirror=tex(6,'mirror',None,W,H,mips=False)
 def fb(t,depth=False):
@@ -51,15 +51,27 @@ def fb(t,depth=False):
  assert gl.glCheckFramebufferStatus(36160)==36053
  return b
 sf=fb(shadow,True);mf=fb(mirror)
+outfb=0
+if os.getenv("AA")=="4":
+ def target(samples):
+  b=gen("Framebuffers");gl.glBindFramebuffer(36160,b)
+  for kind,idx in ((32856,36064),(33190,36096)):
+   r=gen("Renderbuffers");gl.glBindRenderbuffer(36161,r)
+   gl.glRenderbufferStorageMultisample(36161,samples,kind,W,H)
+   gl.glFramebufferRenderbuffer(36160,idx,36161,r)
+  assert gl.glCheckFramebufferStatus(36160)==36053
+  return b
+ outfb=target(4);resolve=target(0)
+
 gl.glEnable(2929);gl.glDepthFunc(515)
 def draw(alpha=0):
  for a,s,l,*_ in info['ranges']:
   if a==alpha:gl.glDrawElements(4,l,5125,P(s*4))
 gl.glBindFramebuffer(36160,sf);gl.glViewport(0,0,4096,2048);gl.glClear(256);gl.glUseProgram(sh);draw();err()
-def view(cam,right,up,fwd,lens,dusk,mirrorplane=[0]*4,clip=[0]*4,mode=0):
+def view(cam,right,up,fwd,lens,dusk,mirrorplane=[0]*4,clip=[0]*4,mode=0,rise=0):
  gl.glViewport(0,0,W,H);gl.glClearColor(F(.95),F(.925),F(.87),F(1));gl.glClear(16640)
  for p in (sk,ma):
-  gl.glUseProgram(p);floats(p,'eye',cam);floats(p,'rightV',right);floats(p,'upV',up);floats(p,'fwd',fwd);floats(p,'lens',lens,2);f(p,'dusk',dusk)
+  gl.glUseProgram(p);floats(p,'eye',cam);floats(p,'rightV',right);floats(p,'upV',up);floats(p,'fwd',fwd);floats(p,'lens',lens,2);f(p,'dusk',dusk);f(p,'rise',rise)
   if p==sk and not mode:gl.glDrawArrays(4,0,3)
  floats(ma,'palette',info['pal']);floats(ma,'viewport',[W,H],2);floats(ma,'clipper',clip,4);floats(ma,'mirrorPlane',mirrorplane,4);f(ma,'mapMode',mode);f(ma,'hallOak',float(os.environ.get('OAK','1')))
  shift=np.zeros((16,2),'f')
@@ -71,15 +83,22 @@ def view(cam,right,up,fwd,lens,dusk,mirrorplane=[0]*4,clip=[0]*4,mode=0):
  floats(ma,'shift',shift,2)
  draw();gl.glEnable(3042);gl.glBlendFunc(770,771);gl.glDepthMask(0);draw(1);gl.glDepthMask(1);gl.glDisable(3042);err()
 def shot(name,x,y,tx,ty,tilt=-.1,dusk=0,z=1.56,mode=0,plane=None,zoom=1):
- a=atan2(tx-x,y-ty);b=tilt
+ a=atan2(tx-x,y-ty)
+ q=max(0.,min(1.,(abs(tilt)-.235)/.51))
+ b=tilt if mode else tilt*q*q*(3-2*q)
+ rise=tan(b-tilt)*zoom*W/H
  params=np.array([[x,y,z],[cos(a),sin(a),0],[-sin(a)*sin(b),cos(a)*sin(b),cos(b)],[sin(a)*cos(b),-cos(a)*cos(b),sin(b)]])
  lens=[zoom,W/H*zoom] if not mode else [.126,.077]
  if plane:
   gl.glBindFramebuffer(36160,mf);gl.glActiveTexture(33990);gl.glBindTexture(3553,0)
   rr=params.copy();n=np.array(plane[:3]);rr-=2*((rr@n)+np.array([plane[3],0,0,0]))[:,None]*n
-  view(*rr,lens,dusk,clip=plane[:3]+[plane[3]-.028]);gl.glBindTexture(3553,mirror)
- gl.glBindFramebuffer(36160,0)
- view(*params,lens,dusk,mode=mode,mirrorplane=plane or [0]*4)
+  view(*rr,lens,dusk,rise=rise,clip=plane[:3]+[plane[3]-.028]);gl.glBindTexture(3553,mirror)
+ gl.glBindFramebuffer(36160,outfb)
+ view(*params,lens,dusk,mode=mode,rise=rise,mirrorplane=plane or [0]*4)
+ if outfb:
+  gl.glBindFramebuffer(36009,resolve)
+  gl.glBlitFramebuffer(0,0,W,H,0,0,W,H,16384,9728);err()
+  gl.glBindFramebuffer(36160,resolve)
  buf=np.empty((H,W,4),'u1');gl.glReadPixels(0,0,W,H,6408,5121,P(buf.ctypes.data));err()
  im=Image.fromarray(buf[::-1,:,:3])
  if 'final' in os.environ:

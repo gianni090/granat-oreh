@@ -15,7 +15,7 @@
       "status": "Авторская концепция",
       "intro": "Квартира для семьи с двумя подростками в Замоскворечье.",
       "description": "Из прихожей можно сразу пройти в кухню-гостиную с большим обеденным столом у радиусного окна. В другую сторону уходит коридор к двум детским и спальне родителей. У каждой спальни своя гардеробная и ванная или душевая.",
-      "tour": "lavrushinsky/tour.html?v=12.1",
+      "tour": "lavrushinsky/tour.html?v=13",
       "plan": "lavrushinsky/plan12.svg",
       "rooms": [
         [
@@ -133,252 +133,252 @@
       ],
       "photos": [
         {
-          "src": "lavrushinsky/album3/01.webp",
+          "src": "lavrushinsky/album5/01.webp",
           "alt": "Прихожая · узорный камень",
           "room": 4,
           "width": 1122,
           "height": 1402
         },
         {
-          "src": "lavrushinsky/album3/02.webp",
+          "src": "lavrushinsky/album5/02.webp",
           "alt": "Консоль у зеркала · керамика, тёмное дерево и бронза",
           "room": 4,
           "width": 1413,
           "height": 1113
         },
         {
-          "src": "lavrushinsky/album3/03.webp",
+          "src": "lavrushinsky/album5/03.webp",
           "alt": "Входная гардеробная · открытая секция для пальто и обуви",
           "room": 3,
           "width": 1586,
           "height": 992
         },
         {
-          "src": "lavrushinsky/album3/04.webp",
+          "src": "lavrushinsky/album5/04.webp",
           "alt": "Из холла в гостиную · проход вдоль ореховой колонны",
           "room": 1,
-          "width": 1465,
+          "width": 1466,
           "height": 1073
         },
         {
-          "src": "lavrushinsky/album3/05.webp",
+          "src": "lavrushinsky/album5/05.webp",
           "alt": "Кухня-гостиная · дневной свет со стороны столовой",
           "room": 1,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/06.webp",
+          "src": "lavrushinsky/album5/06.webp",
           "alt": "Стена с телевизором · светлый камень в обрамлении ореха",
           "room": 1,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/07.webp",
+          "src": "lavrushinsky/album5/07.webp",
           "alt": "Столовая · восемь мест у радиусного остекления",
           "room": 1,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/08.webp",
+          "src": "lavrushinsky/album5/08.webp",
           "alt": "Кухня · вид на рабочую стену",
           "room": 1,
           "width": 1122,
           "height": 1402
         },
         {
-          "src": "lavrushinsky/album3/09.webp",
+          "src": "lavrushinsky/album5/09.webp",
           "alt": "Остров · со стороны столовой",
           "room": 1,
           "width": 1122,
           "height": 1402
         },
         {
-          "src": "lavrushinsky/album3/10.webp",
+          "src": "lavrushinsky/album5/10.webp",
           "alt": "Материалы кухни · кромка камня, ворс обивки и тонкий металл",
           "room": 1,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/11.webp",
+          "src": "lavrushinsky/album5/11.webp",
           "alt": "Большой балкон · панорама Москвы со стороны столовой",
           "room": 15,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/12.webp",
+          "src": "lavrushinsky/album5/12.webp",
           "alt": "Гостевой санузел · графика на стенах",
           "room": 2,
           "width": 1086,
           "height": 1448
         },
         {
-          "src": "lavrushinsky/album3/13.webp",
+          "src": "lavrushinsky/album5/13.webp",
           "alt": "Гостевой санузел · каменная столешница и ореховый ящик",
           "room": 2,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/14.webp",
+          "src": "lavrushinsky/album5/14.webp",
           "alt": "Коридор · от входной зоны к спальням",
           "room": 5,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/15.webp",
+          "src": "lavrushinsky/album5/15.webp",
           "alt": "Обратный вид · из приватной части в гостиную",
           "room": 5,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album4/16.webp",
+          "src": "lavrushinsky/album5/16.webp",
           "alt": "Спальня девочки · Пудровое изголовье и туалетный столик у круглого зеркала",
           "room": 6,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album4/17.webp",
+          "src": "lavrushinsky/album5/17.webp",
           "alt": "ТВ-стена · Экран в лепной раме и подвесная тумба из ореха",
           "room": 6,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album4/18.webp",
+          "src": "lavrushinsky/album5/18.webp",
           "alt": "Секретер закрыт · Светлый фасад справа от входа в гардеробную",
           "room": 6,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album4/19.webp",
+          "src": "lavrushinsky/album5/19.webp",
           "alt": "Секретер открыт · Откидная столешница, подсветка и место для ноутбука",
           "room": 6,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/20.webp",
+          "src": "lavrushinsky/album5/20.webp",
           "alt": "Гардеробная девочки · шкафы по обе стороны прохода",
           "room": 7,
-          "width": 1586,
+          "width": 1585,
           "height": 992
         },
         {
-          "src": "lavrushinsky/album3/21.webp",
+          "src": "lavrushinsky/album5/21.webp",
           "alt": "Ванная девочки · голубое стекло и тёплая латунь",
           "room": 8,
           "width": 1402,
           "height": 1122
         },
         {
-          "src": "lavrushinsky/album3/22.webp",
+          "src": "lavrushinsky/album5/22.webp",
           "alt": "Умывальник · волнистый контур",
           "room": 8,
           "width": 1122,
           "height": 1402
         },
         {
-          "src": "lavrushinsky/album4/23.webp",
+          "src": "lavrushinsky/album5/23.webp",
           "alt": "Спальня мальчика · Телевизор напротив кровати и окно во двор",
           "room": 9,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album4/24.webp",
+          "src": "lavrushinsky/album5/24.webp",
           "alt": "Вид от окна · Компьютерная ниша слева от прохода в гардеробную",
           "room": 9,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album4/25.webp",
+          "src": "lavrushinsky/album5/25.webp",
           "alt": "Изголовье · Синяя ткань, кожаный валик и два поворотных бра",
           "room": 9,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album4/26.webp",
+          "src": "lavrushinsky/album5/26.webp",
           "alt": "Рабочее место · Два монитора, гнутый орех и графитовая панель",
           "room": 9,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/27.webp",
+          "src": "lavrushinsky/album5/27.webp",
           "alt": "Гардеробная мальчика · дуб и серо-синие фасады",
           "room": 10,
-          "width": 1585,
+          "width": 1586,
           "height": 992
         },
         {
-          "src": "lavrushinsky/album3/28.webp",
+          "src": "lavrushinsky/album5/28.webp",
           "alt": "Ванная мальчика · стекло и бронза",
           "room": 11,
           "width": 1122,
           "height": 1402
         },
         {
-          "src": "lavrushinsky/album3/29.webp",
+          "src": "lavrushinsky/album5/29.webp",
           "alt": "Умывальник · синие прожилки камня и настенный смеситель",
           "room": 11,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/30.webp",
+          "src": "lavrushinsky/album5/30.webp",
           "alt": "Спальня родителей · молочное изголовье и компактная люстра",
           "room": 12,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/31.webp",
+          "src": "lavrushinsky/album5/31.webp",
           "alt": "Спальня родителей · вид на малый балкон и стену с телевизором",
           "room": 12,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/32.webp",
+          "src": "lavrushinsky/album5/32.webp",
           "alt": "Малый балкон · со стороны двора в спальню",
           "room": 16,
           "width": 1536,
           "height": 1024
         },
         {
-          "src": "lavrushinsky/album3/33.webp",
+          "src": "lavrushinsky/album5/33.webp",
           "alt": "Гардеробная родителей · встроенная витрина для украшений",
           "room": 13,
-          "width": 1585,
+          "width": 1586,
           "height": 992
         },
         {
-          "src": "lavrushinsky/album3/34.webp",
+          "src": "lavrushinsky/album5/34.webp",
           "alt": "Ванная родителей · ванна с душем и закрытый хозяйственный шкаф",
           "room": 14,
           "width": 1586,
           "height": 992
         },
         {
-          "src": "lavrushinsky/album3/35.webp",
+          "src": "lavrushinsky/album5/35.webp",
           "alt": "Постирочная · стиральная и сушильная машины за фасадами",
           "room": 14,
-          "width": 1536,
-          "height": 1024
+          "width": 1585,
+          "height": 992
         },
         {
-          "src": "lavrushinsky/album3/36.webp",
+          "src": "lavrushinsky/album5/36.webp",
           "alt": "Вечер в гостиной · свет после заката",
           "room": 1,
           "width": 1536,

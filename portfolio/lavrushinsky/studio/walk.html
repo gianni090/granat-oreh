@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Лаврушинский · 3D-прогулка 12 · Алёна Ильченко</title>
+<title>Лаврушинский · 3D-прогулка 13 · Алёна Ильченко</title>
 <meta name="description" content="Пройдите по всей квартире в ЖК «Лаврушинский» в Москве. Интерактивная 3D-концепция студии Алёны Ильченко.">
 <meta name="theme-color" content="#29211b">
 <style>
@@ -115,7 +115,7 @@ dialog::backdrop{background:#241b1799}
  #object{right:calc(var(--side) + 52px);bottom:calc(130px + env(safe-area-inset-bottom));max-width:calc(100vw - 198px);padding:10px 12px;font-size:12px}
  #hint,#toast{bottom:43%;max-width:83vw;font-size:12px;padding:12px 15px}
  .sheet{padding:0 20px 34px}
- #views button,.modes button{padding:8px 12px;font-size:13px}
+ #quality{margin-left:0} #views button,.modes button{padding:8px 12px;font-size:13px}
 }
 @media(max-width:390px){header .pill span{display:none}.pill button{min-width:40px!important}.tools button{height:34px}}
 @media(orientation:landscape) and (max-height:520px){
@@ -130,7 +130,7 @@ dialog::backdrop{background:#241b1799}
 @media(max-height:460px){footer .tools button{min-width:35px;height:33px;padding:0 6px}}
 #error{overflow:auto;gap:14px}#error a.review{background:#fffaf0;color:#422c25}#rooms a.review{color:inherit;text-decoration:underline;display:inline-flex} @media(max-height:420px){#error{padding:10px;gap:8px}#error button,#error a{padding:7px 16px}}
 #meter{position:fixed;right:var(--edge);top:calc(87px + env(safe-area-inset-top));padding:7px 12px;color:#fff;background:#251c1bde;border-radius:20px;pointer-events:none;font:12px monospace;z-index:5}
-#toggleMeter{border:1px solid currentColor;border-radius:20px;padding:8px 14px;margin:12px 0}
+#quality[aria-pressed=true]{background:#4b2824;color:#fff} #qualityHint{margin-top:0;font-size:13px} .flat #quality,.flat #qualityHint{display:none} #quality{margin-left:auto} #toggleMeter{border:1px solid currentColor;border-radius:20px;padding:8px 14px;margin:12px 0}
 /* Model tools share a single dock on mouse and touch screens. */
 body:not(.model) .onMap,#mapPhoto,.model footer>div:first-child,.model #rate,.model #light,
 .model #play,.flat #mapTilt,.flat #finish,.flat #floorMenu,.flat #help{display:none}
@@ -199,14 +199,15 @@ __ALBUM__
 </div>
 <dialog id="rooms" aria-labelledby="apt"><div class="sheet">
 <div class="row heading"><h2 id="apt">Лаврушинский</h2><button id="dismiss" aria-label="Закрыть">__close__</button></div>
-<div class="modes"><button id="jump" data-mode="jump" aria-pressed="true">Сразу в комнату</button><button id="walk" data-mode="walk" aria-pressed="false">Дойти пешком</button></div>
+<div class="modes"><button id="jump" data-mode="jump" aria-pressed="true">Сразу в комнату</button><button id="walk" data-mode="walk" aria-pressed="false">Дойти пешком</button><button id="quality" aria-pressed="false" aria-describedby="qualityHint">Чёткость · Авто</button></div>
+<p id="qualityHint"></p>
 <div class="grid"><div id="pins"><img src="data:image/png;base64,__PLAN__" alt="Мебельный план квартиры"></div><div id="list"></div></div>
 <h3>Другие точки обзора</h3><div id="views"></div>
 <p>Выберите номер на плане или название комнаты. Потяните экран, чтобы осмотреться. Приближайте детали колёсиком или двумя пальцами. В «Макете» перетаскивайте квартиру одним пальцем или мышью. Колёсико и два пальца приближают выбранный участок. Стрелки на панели поворачивают макет на 90°. Нажмите на процент, чтобы вернуть всю квартиру в кадр. Для перехода нажмите на комнату, затем «Войти».</p>
 <p>Удерживайте Shift для ускорения. На клавиатуре WASD отвечает за ходьбу, стрелки влево и вправо за поворот, M открывает план, L меняет свет, E показывает детали обеденного стола или открывает постирочную. R сбрасывает приближение. Esc останавливает автотур.</p>
 <button id="toggleMeter" aria-pressed="false">Показать FPS</button>
-<h3>О проекте · Web 12</h3>__REVIEW__
-<p>Москва, ЖК «Лаврушинский». Эскизная модель студии Алёны Ильченко по плану застройщика. Площади даны по экспликации. Панорама Москвы приблизительная. У входной двери и в прихожей — плитка с кругами. В холле к детским и спальне родителей — дубовая ёлочка. Кнопка с ромбом позволяет сравнить покрытия холла. Альбом IV показывает концепцию, детализация модели отличается. Открывание дверей и техники показано условно. Размеры, отделка и мебель уточняются.</p></div></dialog>
+<h3>О проекте · Web 13</h3>__REVIEW__
+<p>Москва, ЖК «Лаврушинский». Эскизная модель студии Алёны Ильченко по плану застройщика. Площади даны по экспликации. Панорама Москвы приблизительная. У входной двери и в прихожей — плитка с кругами. В холле к детским и спальне родителей — дубовая ёлочка. Кнопка с ромбом позволяет сравнить покрытия холла. Альбом V показывает концепцию, детализация модели отличается. Открывание дверей и техники показано условно. Размеры, отделка и мебель уточняются.</p></div></dialog>
 <section id="loading"><div class="micro">Alena Ilchenko &nbsp; / &nbsp; Interior Design Studio</div><h1>Лаврушинский</h1><progress id="progress" max="1" value=".06"></progress><p>Загружаем квартиру в 3D</p></section>
 <section id="error" hidden><h2>3D-просмотр приостановлен</h2><p id="reason"></p><button id="fallbackModel">Открыть макет сверху</button>__REVIEW__<button onclick="location.reload()">Перезагрузить</button>__BACK__</section>
 <noscript>Включите JavaScript в браузере для 3D-прогулки.</noscript>

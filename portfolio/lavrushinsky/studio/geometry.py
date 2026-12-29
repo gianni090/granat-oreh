@@ -207,11 +207,18 @@ def deck(X,Y,Z,angle,W,D,B):
  r=.122; f=F-.012
  for a,b,c,d in [(-W/2,-.05,W/2,r),(-W/2,f,W/2,F+.053),(-W/2,r,-B/2,f),(B/2,r,W/2,f)]:
   bounds(46,a,b,c,d,-.059,0)
- box(36,0,(f+r)/2,-.083,B,f-r,.026,.008)
+ # The inner bowl fits in the cut-out rather than intersecting the timber.
+ depth=.070 if Y==21.834 else .121
+ box(36,0,(f+r)/2,-depth-.009,B,f-r,.018,.006)
  for sign in [-1,1]:
-  box(36,sign*(B/2-.005),(f+r)/2,-.048,.01,f-r,.089,.004)
-  box(36,0,(f+r)/2+sign*((f-r)/2-.005),-.048,B,.01,.089,.004)
- cyl(7,0,.209,-.068,.022,.005)
+  box(36,sign*(B/2-.006),(f+r)/2,-depth*.5-.002,.012,f-r,depth,.004)
+  box(36,0,(f+r)/2+sign*((f-r)/2-.006),-depth*.5-.002,B,.012,depth,.004)
+  box(36,sign*(B/2-.014),(f+r)/2,-depth+.006,.009,f-r-.018,.015,.004)
+  box(36,0,(f+r)/2+sign*((f-r)/2-.014),-depth+.006,B-.018,.009,.015,.004)
+ cyl(2,0,.209,-depth+.001,.026,.004)
+ cyl(7,0,.209,-depth+.004,.021,.005)
+ for k in range(6):
+  cyl(2,.015*sin(k*pi/3),.209+.015*cos(k*pi/3),-depth+.007,.0018,.0015)
  if Y!=13.049:
   cyl(3,0,.055,.002,.025,.004)
   cyl(3,0,.055,.055,.0208,.103)
@@ -270,10 +277,6 @@ for x,y in [(-.236,-.92),(-1.515,18.98)]:
  cyl(3,x,y,.208,.044,.46);cyl(2,x,y,.006,.173,.051);cyl(46,x,y,.442,.232,.034)
 for x,y in [(2.78,-.788),(-1.00,1.09),(-1.21,17.655)]:
  cyl(40,x,y,.177,.169,.41)
- for i in range(16):
-  t=i*2.4;h=.274+.138*sin(i*1.77)
-  cyl(38,x+.101*cos(t),y+.101*sin(t),.368+h*.5,.014,h)
-  box(30,x+.141*cos(t),y+.141*sin(t),.349+h,.165,.078,.092,.032,ang=t)
 # extra frames on room doors
 for i,(x,y,dx,dy) in enumerate(doors[:8]):
  w=abs(dx+dy)-.131
@@ -306,12 +309,14 @@ exec(open('joinery.py').read())
 exec(open('hall.py').read())
 exec(open('bedrooms.py').read())
 # Combine indexed surfaces
+exec(open("atelier.py").read())
 vox=np.zeros((80,512,288),'u1');block=np.zeros((512,288),'u1')
-draw=ctypes.CDLL('./voxel.so').draw;draw.argtypes=[ctypes.c_void_p]*3+[ctypes.c_int]*2;draw.restype=None
+ink=np.zeros_like(vox)
+draw=ctypes.CDLL('./voxel.so').draw;draw.argtypes=[ctypes.c_void_p]*4+[ctypes.c_int]*3;draw.restype=None
 from collections import defaultdict
 groups=defaultdict(list)
 for a,mat,gid,flags,seed in pieces:
- draw(vox.ctypes.data,block.ctypes.data,a.ctypes.data,len(a)//3,flags)
+ draw(vox.ctypes.data,block.ctypes.data,a.ctypes.data,ink.ctypes.data,len(a)//3,flags,mat)
  lo=a[:,:3].min(0);hi=a[:,:3].max(0);mid=(lo+hi)*.5
  group=(int(mat in (20,51,37)),int(mid[1]//2.45),int(mid[0]//2.45)) if (hi-lo).max()<5 else (0,-2,-2)
  buf=np.empty((len(a),12),'u1')
@@ -362,8 +367,8 @@ raster(V.ctypes.data,I.ctypes.data,len(I),height.ctypes.data)
 shadow=sum(nd.gaussian_filter((height<z*255).astype('f'),sigma)*weight
            for z,sigma,weight in [(.127,1.35,.34),(.31,5.,.28),(.695,12.,.22)])
 from PIL import Image
-Image.fromarray(np.uint8(shadow*255)).save('../assets/contact12.jpg',quality=95)
-V.tofile('v.bin');I.tofile('i.bin');vox.tofile('vox.bin')
+Image.fromarray(np.uint8(shadow*255)).save('../assets/contact13.jpg',quality=95)
+V.tofile('v.bin');I.tofile('i.bin');vox.tofile('vox.bin');ink.tofile('ink.bin')
 # improve gzip locality
 diff=np.diff(I.astype('i4'),prepend=0).astype('<i4')
 payload=V.view('u1').reshape(-1,12).T.copy().tobytes()+diff.view('u1').reshape(-1,4).T.copy().tobytes()+vox.tobytes()+np.minimum(255,clear*20).astype('u1').tobytes()

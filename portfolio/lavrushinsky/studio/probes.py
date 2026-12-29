@@ -30,4 +30,4 @@ for dusk in (0,1):
   print(i,c,flush=True)
  im=Image.fromarray(atlas)
  if dusk:im=im.resize((2048,1024),Image.Resampling.LANCZOS)
- im.save('../assets/'+('night12' if dusk else 'rooms12')+'.jpg',quality=91,subsampling=0)
+ im.save('../assets/'+('night13' if dusk else 'rooms13')+'.jpg',quality=91,subsampling=0)

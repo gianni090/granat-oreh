@@ -2,12 +2,12 @@
 precision highp float;
 uniform vec3 eye,rightV,upV,fwd;
 uniform vec2 lens;
-uniform float dusk;
+uniform float dusk,rise;
 uniform sampler2D sky;
 in vec2 uv;
 out vec4 outColor;
 void main(){
- vec3 dir=normalize(fwd+rightV*uv.x/lens.x+upV*uv.y/lens.y);
+ vec3 dir=normalize(fwd+rightV*uv.x/lens.x+upV*(uv.y-rise)/lens.y);
  float garden=smoothstep(.04,.44,-dir.x+min(0.,dir.y+.52))*smoothstep(4.,9.,eye.y);
  float h=dir.z;
  vec3 top=vec3(.69,.80,.885),haze=vec3(1.,.992,.957);

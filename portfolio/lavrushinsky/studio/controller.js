@@ -233,8 +233,9 @@ function update(now){
  requestAnimationFrame(update)
 }
 function selectPoint(px,py){
- const u=(px/innerWidth*2-1)/lens[0],v=(1-py/innerHeight*2)/lens[1];
- let dx=sin(S.a)*cos(S.b)+u*cos(S.a)-v*sin(S.a)*sin(S.b),dy=-cos(S.a)*cos(S.b)+u*sin(S.a)+v*cos(S.a)*sin(S.b),dz=sin(S.b)+v*cos(S.b);
+ const [pitch,off]=architecturalView(S.b);
+ const u=(px/innerWidth*2-1)/lens[0],v=(1-py/innerHeight*2)/lens[1]-off;
+ let dx=sin(S.a)*cos(pitch)+u*cos(S.a)-v*sin(S.a)*sin(pitch),dy=-cos(S.a)*cos(pitch)+u*sin(S.a)+v*cos(S.a)*sin(pitch),dz=sin(pitch)+v*cos(pitch);
  if(action==='panel'&&dy>.01){
   const t=(8.26-S.y)/dy,z=S.z+t*dz,x=S.x+t*dx;
   if(t>0&&Math.abs(x-3.36)<1.50+1.194*S.panel&&z>1.09&&z<2.54){objectToggle();return}
@@ -388,19 +389,50 @@ async function start(){
   let [data,lights]=await Promise.all([inflate('scene'),inflate('lights')]);const mesh=unpack(data);
   preparePaths(mesh.clear);$('progress').value=.66;
   draw=await gpu(mesh,lights,context);events();
-  let dynamic=false,settle=0,motionBudget=compactGPU?645000:1080000,slow=0,tick=0;
+  // Hysteresis prevents resize oscillation. Never use a moving frame as
+  // the final image. The user can also lock the resolution in motion.
+  const floorPixels=compactGPU?630000:1050000,ceilingPixels=compactGPU?1310000:2760000;
+  let dynamic=false,settle=0,motionBudget=ceilingPixels,slow=0,fast=0,tick=0,hold=0;
+  let ultra=false;
+  try{ultra=localStorage.getItem('lv119.quality')==='fine'}catch{}
+  const quality=$('quality');
+  function qualityLabel(){
+   quality.textContent=ultra?'Чёткость · Максимум':'Чёткость · Авто';
+   quality.setAttribute('aria-pressed',String(ultra));
+   $('qualityHint').textContent=ultra?'Разрешение сохраняется в движении. Если повороты замедляются, включите «Авто».':'При остановке чёткость повышается. Нажмите, чтобы закрепить максимум и во время прогулки.';
+  }
+  qualityLabel();
+  quality.onclick=()=>{
+   ultra=!ultra;qualityLabel();tick=slow=fast=0;dynamic=false;motionBudget=ceilingPixels;
+   try{localStorage.setItem('lv119.quality',ultra?'fine':'auto')}catch{}
+   resize();dirty=true
+  };
   renderMode=(now,moving)=>{
+   if(ultra)return;
    if(moving){
-    if(dynamic&&tick&&now-tick>38)slow++;else slow=Math.max(0,slow-1);
-    if(slow>=7&&motionBudget>475000){motionBudget=Math.max(470000,motionBudget*.74);slow=0;resize()}
+    const ms=now-tick;
+    if(dynamic&&tick&&now>hold&&ms>0&&ms<340){
+     slow=ms>42?slow+1:Math.max(0,slow-2);
+     fast=ms<25?fast+1:Math.max(0,fast-3);
+     if((slow>=9&&motionBudget>floorPixels)||(fast>=36&&motionBudget<ceilingPixels)){
+      motionBudget=clamp(motionBudget*(slow>=9 ? .78 : 1.22),floorPixels,ceilingPixels);
+      slow=fast=0;hold=now+650;resize()
+     }
+    }
     if(!dynamic){dynamic=true;resize()}
-    settle=now+360;tick=now
-   }else if(dynamic&&now>settle){dynamic=false;tick=0;resize()}
+    settle=now+225;tick=now
+   }else if(dynamic&&now>settle){
+    dynamic=false;tick=0;slow=0;resize()
+   }else if(!dynamic&&now>settle+4000&&motionBudget<ceilingPixels){
+    motionBudget=Math.min(ceilingPixels,motionBudget*1.14);settle=now
+   }
   };
   function resize(){
    if(!innerHeight||!innerWidth)return;
-   const budget=dynamic?(S.model?Math.min(motionBudget,compactGPU?515000:915000):motionBudget):(compactGPU?1820000:3820000);
-   const scale=Math.min(Math.max(1.08,devicePixelRatio||1),2.12,Math.sqrt(budget/innerWidth/innerHeight));
+   const budget=ultra?(compactGPU?3350000:8294400):dynamic?motionBudget:(compactGPU?2450000:5450000);
+   const ratio=Math.max(devicePixelRatio||1,ultra?1.85:dynamic?1.12:1.5);
+   const cap=Math.min(context.getParameter(context.MAX_RENDERBUFFER_SIZE),context.getParameter(context.MAX_TEXTURE_SIZE));
+   const scale=Math.min(ratio,2.7,Math.sqrt(budget/innerWidth/innerHeight),cap/Math.max(innerWidth,innerHeight));
    const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale));
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}
   }

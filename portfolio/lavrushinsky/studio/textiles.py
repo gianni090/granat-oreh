@@ -18,12 +18,12 @@ def lounge():
    k=.245 if not back else .29
    X=powabs(C(t),k);Y=powabs(S(t),k)
    R=np.abs(C(b))**.27;Z=powabs(S(b),.66)
-   width=w*.499
+   width=w*.50
    p=X*width*R
    ripple=(.0031*S(51*p+1.6*Z+i)+.0018*S(92*p-2.4*Z+2*i))*Y**8
    if back:
     return x+p,4.596+.188*R*Y-.028*Z+ripple,.553+.271*Z-.009*(1-X*X)+.003*S(11*p+i)
-   sag=.014*np.exp(-4*(X*X+(Y+.19)**2))
+   sag=.021*np.exp(-4*(X*X+(Y+.19)**2))
    puckers=.0035*S(44*p+i+Y*4)*Y**8+.0023*S(32*Y+i)*X**8
    return x+p,5.025+.527*R*Y+ripple,.284+.183*Z+(puckers-sag)*np.maximum(0,Z)
   for back in (False,True):
@@ -65,6 +65,8 @@ def curtains():
    height=lo[2]+h*v+.009*S(a+.52)*(1-v)**8
    return (x+s,y+t,height) if cross else (x+t,y+s,height)
   surface(m,pleat,folds*12,18,-1 if cross else 1)
+  if m==10:
+   for h0 in [.012,.977]:welt(10,lambda u:pleat(u,u*0+h0),folds*12,.0026)
   if m==51:
    a,mat,gid,flags,seed=pieces[-1];pieces[-1]=(a,mat,gid,0,seed)
 
@@ -88,11 +90,11 @@ def suite():
  def throw(u,v):
   a=2*u-1
   q=np.maximum(0,(abs(a)-.71)/.29)
-  k=.5+.5*C(2*pi*(v*6+.08*S(5*a+7*v)+.066*S(11*a-3*v)))
-  wave=.056*k**1.5+.006*S(20*v+a*5)+.003*S(57*v-a*9)
+  k=.5+.5*C(2*pi*(v*3.85+.22*S(4*a+5*v)+.088*S(8*a-3*v)+.11*C(9*v+2*a)))
+  wave=.057*k**1.65+.011*S(23*v+a*7)+.006*S(45*v-a*8)+.014*C(8*v-7*a)
   x=2.31+1.448*np.clip(a,-.71,.71)+np.sign(a)*(.041*(1-(1-q)**3)+.115*q**10)
-  z=.703+wave*(1-q)-.658*q**1.2+.013*q*S(v*13)
-  y=19.88+.67*v+.034*S(4*a+v*2)+.04*q*C(12*v+2*a)
+  z=.726+wave*(1-q)-.658*q**1.2+.013*q*S(v*13)
+  y=19.956+.574*v+.082*S(3*a+v*2)+.074*a+.035*q*C(12*v+2*a)
   return x+np.sign(a)*wave*q,y,z
  surface(11,throw,128,70)
  for side in [0,1]:

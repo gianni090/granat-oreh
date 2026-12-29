@@ -71,25 +71,37 @@ def bed(x,wall,d,w,m):
   a=u*2.-1.;side=np.maximum(0,(np.abs(a)-.75)/.25);end=np.maximum(0,(v-.79)/.21)
   X=x+w*.50*np.clip(a/.75,-1.,1.)+np.sign(a)*.060*(1-(1-side)**3)
   Y=wall+d*(1.17+1.062*np.minimum(v/.79,1.)+.064*(1.-(1.-end)**3))
-  fold=.009*C(23*a+2*S(v*4))+.005*S(43*a+5*v)+.006*C(10*v+3*a)
+  # Broad flowing folds with local compression at the corners and a weighted hem.
+  phase=17*a+2.6*S(3.2*v+2*a)+1.4*C(6*a-2*v)
+  fold=(.016*C(phase)+.008*C(2*phase+.3)+.004*S(44*a+10*v)+.008*C(10*v+3*a))
   drop=np.maximum(side,end)
-  # Lift the quilt clear of the mattress even at the trough of a pleat.
-  Z=.647+fold+.009*C(6*a+v*5)-.429*drop**1.39+.015*C(16*a)*drop
-  return X+side*fold,Y+d*(.010*C(7*a)+fold*end),Z
- surface(m,blanket,108,52,d)
- for j in [0,1]:welt(m,lambda u:blanket(u,0*u+j),96,.004)
+  billow=fold*(1.15-.32*drop)+.022*S(7*a-4*v+.68)*C(v*4)
+  Z=.665+billow*(1.-drop)+.012*C(6*a+v*5)-.453*drop**1.44+.019*C(16*a)*drop
+  X+=np.sign(a)*side*(.018+.016*S(16*v+3*a)+fold*.47)
+  Y+=d*(.023*C(7*a+1.6*v)+(.013+fold)*end+.016*S(14*a)*np.maximum(0,1-v*4))
+  return X,Y,Z
+ clothMat=6 if girl else m
+ surface(clothMat,blanket,144,72,d)
+ for j in [0,1]:
+  welt(clothMat,lambda u:blanket(u,0*u+j),136,.004)
+  welt(clothMat,lambda u:blanket(u*0+j,u),72,.003)
  if girl:
   def scarf(u,v):
-   a=2*u-1;q=np.maximum(0,(abs(a)-.76)/.24)
-   ripple=.014*(.5+.5*C(v*25+S(9*a)*1.5+.64*C(16*a)))**2
-   return x+.72*np.clip(a/.76,-1,1)+np.sign(a)*q*.102,wall+d*(1.635+.458*v+.028*C(a*5)),.684+ripple+.006*S(7*a+v*2)-.592*q**1.28
-  surface(6,scarf,120,56,d)
-  for side in [0,1]:welt(64,lambda u:scarf(u,0*u+side),96,.0035)
-  for i in range(32):
-   X,Y,Z=scarf(1,i/32);bar(64,(X,Y,Z),(X+.045,Y+.009*sin(i),.047),.0025)
+   a=2*u-1;q=np.maximum(0,(abs(a)-.74)/.26)
+   t=22*v+1.83*S(5*a+2.4*v)+.49*C(14*a)
+   ripple=.029*(.5+.5*C(t))**2+.005*S(43*v+3*a)
+   X=x+.722*np.clip(a/.74,-1,1)+np.sign(a)*(.115*(1-(1-q)**3)+q*(.016*S(t)+.045*q**6))
+   Y=wall+d*(1.595+.51*v+.057*C(a*4+v)+.014*S(9*a+2*v)+.081*a)
+   Z=.722+ripple+.009*S(7*a+v*2)-.604*q**1.31
+   return X,Y,Z
+  surface(ROSE,scarf,136,68,d)
+  for side in [0,1]:
+   welt(ROSE,lambda u:scarf(u,0*u+side),112,.004)
+   for i in range(54):
+    X,Y,Z=scarf(side,i/54);bar(ROSE,(X,Y,Z),(X+(2*side-1)*(.014+.013*C(i)),Y+.008*sin(i),Z-.061-.016*S(i*3.8)),.0024)
  for j in [-1,1]:
   tailored(6,x+j*w*.241,wall+d*.394,.856,w*.495,.54,.104,.022*j,.03*j,-.086,d,8+j,True)
-  tailored(11 if girl else m,x+j*w*.219,wall+d*.613,.816,w*.439,.427,.094,-.054*j,.023*j,-.064,d,17+j,True)
+  tailored(6 if girl else m,x+j*w*.219,wall+d*.613,.816,w*.439,.427,.094,-.054*j,.023*j,-.064,d,17+j,True)
  if girl:
   tailored(ROSE,x+.044,wall+d*.807,.748,.613,.277,.092,.02,-.029,-.035,d,23,True)
  else:

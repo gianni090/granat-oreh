@@ -74,7 +74,7 @@ $('goToView').onclick=()=>{
    const [x,y]=pos(safe);
    Object.assign(S,{x,y,a:Math.atan2(view[4]-x,y-view[5]),b:view[6],zoom:view[7]});
   }
-  S.open=info.doors.map((d,k)=>nearDoor(k)<.77?1:0);
+  syncDoors();
   dirty=true
  }
  if((page===35&&!dark)||(page===4&&dark))daylight()

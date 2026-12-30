@@ -55,7 +55,3 @@ for X,Y,axis,w in [(6.985,9.71,0,.82),(6.2,16.125,0,.82),(6.945,17.25,1,.87)]:
   B(53 if end else 8,0,r,2.428+offset,w+2*offset+thick,D,thick)
  frame(B,w+.157,2.635,2.925,tiny=True)
  if end:B(53,0,-.003,2.767,w+.18,.022,.614)
- # inner, moving trim follows the sliding leaf
- D=elevation(X+(.026 if not axis else 0),Y-(.026 if axis else 0),axis,sign)
- gid=7 if axis else 3 if Y<11 else 6
- for lo,hi in [(.196,.794),(.858,2.236)]:frame(D,w-.189,lo,hi,g=gid,tiny=True)

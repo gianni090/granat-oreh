@@ -11,11 +11,18 @@ out vec3 P,N,B,T;
 flat out int M;
 flat out float seed;
 out float visibility;
+uniform vec4 hinges[8];
 void main(){
  T=XYZ/2400.-3.;
  P=T;
  int id=int(tags.y);
- if(id>=13&&id<=14){
+ mat2 leafRotation=mat2(1.);
+ if(id>=1&&id<=8){
+   vec4 pin=hinges[id-1];
+   float a=pin.z*shift[id].x;
+   leafRotation=mat2(cos(a),sin(a),-sin(a),cos(a));
+   P.xy=pin.xy+leafRotation*(T.xy-pin.xy);
+ }else if(id>=13&&id<=14){
   vec2 hinge=vec2(id==13?4.721:5.453,21.074);
   float q=shift[id].x*(id==13?-1.544:1.544);
   mat2 R=mat2(cos(q),sin(q),-sin(q),cos(q));
@@ -39,6 +46,7 @@ void main(){
  seed=tags.z;
  visibility=tags.z/255.;
  N=Normal/127.-1.;
+ if(id>=1&&id<=8)N.xy=leafRotation*N.xy;
  if(id>=13&&id<=14){
   float q=shift[id].x*(id==13?-1.544:1.544);
   N.xy=mat2(cos(q),sin(q),-sin(q),cos(q))*N.xy;
@@ -59,6 +67,10 @@ void main(){
  if(M==69)B=vec3(.377,.212,.109);
  if(M==70)B=vec3(.417,.552,.591);
  if(M==71)B=vec3(.269,.113,.042);
+ if(M==72)B=vec3(.923,.891,.827);
+ if(M==73)B=vec3(.618,.544,.43);
+ if(M==74)B=vec3(.875,.838,.778);
+ if(M==75)B=vec3(.962,.938,.878);
  vec3 d=P-eye;
  float z=dot(d,fwd);
  vec2 q=vec2(dot(d,rightV),dot(d,upV))*lens;

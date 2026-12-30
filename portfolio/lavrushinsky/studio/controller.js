@@ -31,13 +31,13 @@ function setStopLink(i){
  if(location.hash!==h)try{history.replaceState(null,'',h)}catch{}
 }
 function cancel(){
- goal=null;walk=null;auto=-1;rest=0;$('journey').hidden=true;$('play').setAttribute('aria-pressed','false');
+ requestedDoor=-1;goal=null;walk=null;auto=-1;rest=0;$('journey').hidden=true;$('play').setAttribute('aria-pressed','false');
  speed=0;resetInertia();dirty=true
 }
 function jump(i){
  cancel();if(S.model)overview(false);
  const t=stops[i];Object.assign(S,{x:t[2],y:t[3],a:yaw(t),b:t[6],z:1.55,zoom:viewScale(i)});lift=0;pace=0;throttle=0;
- S.open=info.doors.map((d,k)=>nearDoor(k)<.77?1:0);
+ syncDoors();
  wash=S.wash=Number(i===19);desk=S.desk=Number(i===21);
  panel=S.panel=0;
  setStopLink(i);dirty=true
@@ -98,6 +98,8 @@ function routeStep(dt){
   let advance=Math.max(.00016,speed*dt);
   while(walk.length&&advance>0){
    const t=walk[0],l=hypot(S.x-t[0],S.y-t[1]);
+   const portion=l>0?Math.min(1,advance/l):1;
+   if(!doorClear(mix(S.x,t[0],portion),mix(S.y,t[1],portion),false)){speed=0;break}
    if(l<=advance){S.x=t[0];S.y=t[1];advance-=l;walk.shift()}
    else{S.x+=(t[0]-S.x)*advance/l;S.y+=(t[1]-S.y)*advance/l;advance=0}
   }
@@ -147,7 +149,7 @@ function ui(){
  action=a;$('object').hidden=!a;
  if(a)$('object').textContent=a==='desk'?(desk?'Закрыть секретер':'Открыть секретер'):a==='setting'?'Детали стола':a==='wide'?'Вся столовая':(wash?'Закрыть шкаф':'Открыть постирочную');
  $('finish').hidden=!(S.model||id===4||id===5);
- if(!S.model&&(performance.now()-lastMini>80||!walk)){mini();lastMini=performance.now()}
+ if(!S.model&&(performance.now()-lastMini>80||!S.inMotion||!lastMini)){mini();lastMini=performance.now()}
 }
 function objectToggle(){
  if(action==='setting'||action==='wide'){jump(action==='wide'?1:25);return}
@@ -163,7 +165,7 @@ function objectToggle(){
 }
 function daylight(){dark=1-dark;$('light').setAttribute('aria-pressed',!!dark);$('lightLabel').textContent=dark?'День':'Вечер';$('light').title=dark?'Включить дневной свет':'Включить вечерний свет';dirty=true}
 function allowed(x,y){
- if(!walkable[cell(x,y)])return false;
+ if(!walkable[cell(x,y)]||!doorClear(x,y,true))return false;
  if(S.desk>.01&&x>2.53&&y>10.48&&y<11.38)return false;
  if(S.wash>.08&&y>20.56&&x>4.54&&x<5.61)return false;
  return true
@@ -172,11 +174,11 @@ function manual(dt){
  if(S.model)return;
  const key=k=>Number(keys.has(k));
  let f=key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown')-padY,side=key('KeyD')-key('KeyA')+padX;
- const ease=reduced?1:1-Math.exp(-dt*12.5);
+ const ease=reduced?1:1-Math.exp(-dt*10.8);
  glideX=mix(glideX,side,ease);glideY=mix(glideY,f,ease);
  glideYaw=mix(glideYaw,(key('ArrowRight')-key('ArrowLeft'))*1.15,ease);
  if(panTarget){
-  const k=reduced?1:1-Math.exp(-dt*24);
+  const k=reduced?1:1-Math.exp(-dt*18);
   S.a=mix(S.a,panTarget[0],k);S.b=mix(S.b,panTarget[1],k);dirty=true;
   if(Math.abs(S.a-panTarget[0])+Math.abs(S.b-panTarget[1])<.0004)panTarget=null
  }
@@ -215,17 +217,12 @@ function sampleFPS(now,rendered){
  }
 }
 function update(now){
- const dt=last?Math.min(.148,Math.max(0,(now-last)*.001)):1/60;last=now;
+ const dt=last?Math.min(.062,Math.max(0,(now-last)*.001)):1/60;last=now;
  if(!book.open&&!dialog.open&&!document.hidden){
   const n=Math.max(1,Math.ceil(dt/.025));
-  for(let i=0;i<n;i++){manual(dt/n);routeStep(dt/n)}
+  for(let i=0;i<n;i++){advanceDoors(dt/n);manual(dt/n);routeStep(dt/n)}
   if(S.y>20.44&&S.y<21.12&&S.x<5.61&&S.x>4.56)wash=0;
   S.dusk=smooth(S.dusk,dark,dt*.81);S.panel=smooth(S.panel,panel,dt*.67);S.wash=smooth(S.wash,wash,dt);S.desk=smooth(S.desk,desk,dt*1.13);
-  if(!S.model)for(let i=0;i<10;i++){
-   const k=nearDoor(i);
-   const v=k<(S.open[i]>.7?1.19:1.02)?1:0;
-   S.open[i]=smooth(S.open[i],v,dt*5.15)
-  }
   if(renderMode)renderMode(now,dirty);
   sampleFPS(now,dirty);
   if(dirty){lens=draw(S);ui();dirty=false}
@@ -236,6 +233,7 @@ function selectPoint(px,py){
  const [pitch,off]=architecturalView(S.b);
  const u=(px/innerWidth*2-1)/lens[0],v=(1-py/innerHeight*2)/lens[1]-off;
  let dx=sin(S.a)*cos(pitch)+u*cos(S.a)-v*sin(S.a)*sin(pitch),dy=-cos(S.a)*cos(pitch)+u*sin(S.a)+v*cos(S.a)*sin(pitch),dz=sin(pitch)+v*cos(pitch);
+ if(enterDoor(doorRay(dx,dy,dz)))return;
  if(action==='panel'&&dy>.01){
   const t=(8.26-S.y)/dy,z=S.z+t*dz,x=S.x+t*dx;
   if(t>0&&Math.abs(x-3.36)<1.50+1.194*S.panel&&z>1.09&&z<2.54){objectToggle();return}
@@ -262,7 +260,7 @@ function events(){
  const fingers=new Map(),length=()=>dist(...fingers.values());let gap=0;
  canvas.onpointerdown=e=>{
   if(S.model)return map.down(e);
-  canvas.setPointerCapture(e.pointerId);cancel();fingers.set(e.pointerId,[e.clientX,e.clientY]);$('hint').hidden=true;
+  canvas.setPointerCapture(e.pointerId);if(walk||auto>=0)cancel();panTarget=zoomTarget=null;fingers.set(e.pointerId,[e.clientX,e.clientY]);$('hint').hidden=true;
   look={x:e.clientX,y:e.clientY,a:S.a,b:S.b,drag:false};
   if(fingers.size>1){gap=length();look=null}
  };
@@ -274,7 +272,7 @@ function events(){
   const dx=e.clientX-look.x,dy=e.clientY-look.y;
   if(hypot(dx,dy)<4&&!look.drag)return;
   look.drag=true;
-  panTarget=[look.a-dx*2.39/Math.max(480,innerWidth)/S.zoom,clamp(look.b+dy*1.85/Math.max(450,innerHeight)/S.zoom,-1.39,1.39)];
+  panTarget=[look.a-dx*2.02/Math.max(480,innerWidth)/S.zoom,clamp(look.b+dy*1.67/Math.max(450,innerHeight)/S.zoom,-1.39,1.39)];
   dirty=true
  };
  canvas.onpointerup=e=>{if(S.model)return map.end(e,true);if(look&&!look.drag)selectPoint(e.clientX,e.clientY);fingers.delete(e.pointerId);look=null};
@@ -289,10 +287,16 @@ function events(){
   const pressure=hypot(padX,padY), ease=pressure<.09?0:(pressure-.09)*(.88+.12*pressure)/(.91*pressure);
   padX*=ease;padY*=ease;
  }
- stick.onpointerdown=e=>{touch=e.pointerId;stick.setPointerCapture(touch);cancel();joystick(e);$('hint').hidden=true};
+ stick.onpointerdown=e=>{touch=e.pointerId;stick.setPointerCapture(touch);if(walk||auto>=0)cancel();joystick(e);$('hint').hidden=true};
  stick.onpointermove=joystick;
  function release(){modelTouchReset();resetInertia();padX=padY=0;nub.style.transform='';touch=-1;keys.clear();look=null;fingers.clear()}
- stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=release;
+ // Lifting the thumb must leave the other finger free to look around.
+ function releaseStick(e){
+  if(e&&e.pointerId!==touch)return;
+  padX=padY=0;nub.style.transform='';touch=-1
+ }
+ stick.onpointerup=stick.onlostpointercapture=releaseStick;
+ stick.onpointercancel=e=>{releaseStick(e);glideX=glideY=0};
  releaseControls=release;window.onblur=release;
  document.addEventListener('visibilitychange',()=>{last=0;release()});
  canvas.onlostpointercapture=e=>{if(S.model)return map.end(e,false);fingers.delete(e.pointerId);if(!fingers.size)look=null};
@@ -314,7 +318,7 @@ function events(){
   }
   if(e.repeat)return;
   if(e.code==='Escape'){if(S.model)overview(false);else cancel()}
-  if(e.code==='KeyM')menu();if(e.code==='KeyL')daylight();if(e.code==='KeyE')objectToggle();
+  if(e.code==='KeyM')menu();if(e.code==='KeyL')daylight();if(e.code==='KeyE'&&!S.model&&!enterDoor(doorRay(sin(S.a),-cos(S.a),Math.tan(S.b))))objectToggle();
   if(e.code==='KeyR')resetCamera()
  };
  window.onkeyup=e=>keys.delete(e.code);
@@ -369,6 +373,13 @@ function events(){
 function beginAtHash(){
  const h=location.hash.slice(1),key={tv:'panel',closed:'utility',evening:'living'}[h]||h;
  const i=stops.findIndex(s=>s[0]===key);jump(Math.max(0,i));
+ if(h==='door'){
+  const k=nearest(4.53,6.51,.85,1);
+  if(k>=0){
+   [S.x,S.y]=pos(k);S.a=atan2(8.25-S.x,S.y-6.12);S.b=-.155;S.zoom=1;
+   syncDoors();$('hint').hidden=true;try{history.replaceState(null,'','#door')}catch{}
+  }
+ }
  if(h==='closed')wash=S.wash=0;if(h==='evening'&&!dark)daylight()
 }
 async function start(){
@@ -387,12 +398,12 @@ async function start(){
   const startOnMap=location.hash==='#model',context=getSceneContext();
   $('progress').value=.2;
   let [data,lights]=await Promise.all([inflate('scene'),inflate('lights')]);const mesh=unpack(data);
-  preparePaths(mesh.clear);$('progress').value=.66;
+  pickingVolume=mesh.den;preparePaths(mesh.clear);$('progress').value=.66;
   draw=await gpu(mesh,lights,context);events();
   // Hysteresis prevents resize oscillation. Never use a moving frame as
   // the final image. The user can also lock the resolution in motion.
-  const floorPixels=compactGPU?630000:1050000,ceilingPixels=compactGPU?1310000:2760000;
-  let dynamic=false,settle=0,motionBudget=ceilingPixels,slow=0,fast=0,tick=0,hold=0;
+  const floorPixels=compactGPU?985000:1480000,ceilingPixels=compactGPU?2080000:3840000;
+  let dynamic=false,settle=0,motionBudget=compactGPU?1640000:ceilingPixels,slow=0,fast=0,tick=0,hold=0;
   let ultra=false;
   try{ultra=localStorage.getItem('lv119.quality')==='fine'}catch{}
   const quality=$('quality');
@@ -403,36 +414,37 @@ async function start(){
   }
   qualityLabel();
   quality.onclick=()=>{
-   ultra=!ultra;qualityLabel();tick=slow=fast=0;dynamic=false;motionBudget=ceilingPixels;
+   ultra=!ultra;qualityLabel();tick=slow=fast=0;dynamic=false;motionBudget=ceilingPixels;S.inMotion=false;
    try{localStorage.setItem('lv119.quality',ultra?'fine':'auto')}catch{}
    resize();dirty=true
   };
   renderMode=(now,moving)=>{
-   if(ultra)return;
+   if(ultra){S.inMotion=false;return}
    if(moving){
     const ms=now-tick;
     if(dynamic&&tick&&now>hold&&ms>0&&ms<340){
-     slow=ms>42?slow+1:Math.max(0,slow-2);
-     fast=ms<25?fast+1:Math.max(0,fast-3);
-     if((slow>=9&&motionBudget>floorPixels)||(fast>=36&&motionBudget<ceilingPixels)){
-      motionBudget=clamp(motionBudget*(slow>=9 ? .78 : 1.22),floorPixels,ceilingPixels);
-      slow=fast=0;hold=now+650;resize()
+     slow=ms>34?slow+1:Math.max(0,slow-2);
+     fast=ms<22?fast+1:Math.max(0,fast-3);
+     if((slow>=12&&motionBudget>floorPixels)||(fast>=48&&motionBudget<ceilingPixels)){
+      motionBudget=clamp(motionBudget*(slow>=12 ? .78 : 1.22),floorPixels,ceilingPixels);
+      slow=fast=0;hold=now+875;resize()
      }
     }
-    if(!dynamic){dynamic=true;resize()}
-    settle=now+225;tick=now
+    if(!dynamic){dynamic=true;S.inMotion=true;resize()}
+    settle=now+300;tick=now
    }else if(dynamic&&now>settle){
-    dynamic=false;tick=0;slow=0;resize()
+    dynamic=false;S.inMotion=false;tick=0;slow=0;resize();dirty=true
    }else if(!dynamic&&now>settle+4000&&motionBudget<ceilingPixels){
     motionBudget=Math.min(ceilingPixels,motionBudget*1.14);settle=now
    }
   };
+  const maxSide=Math.min(context.getParameter(context.MAX_RENDERBUFFER_SIZE),context.getParameter(context.MAX_TEXTURE_SIZE));
   function resize(){
    if(!innerHeight||!innerWidth)return;
    const budget=ultra?(compactGPU?3350000:8294400):dynamic?motionBudget:(compactGPU?2450000:5450000);
-   const ratio=Math.max(devicePixelRatio||1,ultra?1.85:dynamic?1.12:1.5);
-   const cap=Math.min(context.getParameter(context.MAX_RENDERBUFFER_SIZE),context.getParameter(context.MAX_TEXTURE_SIZE));
-   const scale=Math.min(ratio,2.7,Math.sqrt(budget/innerWidth/innerHeight),cap/Math.max(innerWidth,innerHeight));
+   const ratio=Math.max(devicePixelRatio||1,ultra?1.85:1.5);
+   const cap=maxSide;
+   const scale=Math.min(ratio,3,Math.sqrt(budget/innerWidth/innerHeight),cap/Math.max(innerWidth,innerHeight));
    const w=Math.max(1,Math.round(innerWidth*scale)),h=Math.max(1,Math.round(innerHeight*scale));
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}
   }

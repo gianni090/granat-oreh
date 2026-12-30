@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Лаврушинский · 3D-прогулка 13 · Алёна Ильченко</title>
+<title>Лаврушинский · 3D-прогулка 14 · Алёна Ильченко</title>
 <meta name="description" content="Пройдите по всей квартире в ЖК «Лаврушинский» в Москве. Интерактивная 3D-концепция студии Алёны Ильченко.">
 <meta name="theme-color" content="#29211b">
 <style>
@@ -160,6 +160,12 @@ body.flat #mapPhoto{display:block;position:fixed;top:50%;left:50%;transform-orig
 }
 @media(max-width:380px){body.model .tools #fit{display:none}}
 @media(max-width:337px){body.model .tools button{min-width:32px}body.model #mapScale{width:41px}}
+@media(pointer:coarse){
+ .pill,.tools,.floater,#stick,#floor{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .pill,.tools,.floater{background:#30251ee8}
+ #floor{background:#faf7eced}
+ .frame{background:linear-gradient(180deg,#1d120b5e,transparent 15%,transparent 79%,#1d120b80)}
+}
 </style></head>
 <body>
 <output id="meter" aria-live="off" hidden></output>
@@ -179,7 +185,7 @@ __ALBUM__
 <div id="stick" role="group" aria-label="Джойстик движения"><div id="nub"></div></div>
 <button id="object" class="floater" hidden></button>
 <div id="journey" class="floater" hidden><span id="destination"></span><button id="stop" aria-label="Остановиться">__stop__</button></div>
-<button id="hint" class="floater"><span class="desk">Осмотр мышью · Ходьба WASD · Нажмите на пол, чтобы подойти</span><span class="touch">Потяните пальцем для осмотра. Двигайтесь джойстиком или коснитесь пола.</span><small>Кнопка 1× меняет скорость шага и автотура.</small></button>
+<button id="hint" class="floater"><span class="desk">Осмотр мышью · Ходьба WASD · Нажмите на пол или дверь</span><span class="touch">Потяните пальцем для осмотра. Коснитесь двери, чтобы пройти. Для ходьбы используйте джойстик.</span><small>Кнопка 1× меняет скорость шага и автотура.</small></button>
 <div id="toast" class="floater" role="status" hidden></div>
 <button id="mapEnter" class="floater" hidden></button>
 <footer><div><div class="micro" id="meta"></div><h1 id="name">Лаврушинский</h1></div>
@@ -203,10 +209,10 @@ __ALBUM__
 <p id="qualityHint"></p>
 <div class="grid"><div id="pins"><img src="data:image/png;base64,__PLAN__" alt="Мебельный план квартиры"></div><div id="list"></div></div>
 <h3>Другие точки обзора</h3><div id="views"></div>
-<p>Выберите номер на плане или название комнаты. Потяните экран, чтобы осмотреться. Приближайте детали колёсиком или двумя пальцами. В «Макете» перетаскивайте квартиру одним пальцем или мышью. Колёсико и два пальца приближают выбранный участок. Стрелки на панели поворачивают макет на 90°. Нажмите на процент, чтобы вернуть всю квартиру в кадр. Для перехода нажмите на комнату, затем «Войти».</p>
-<p>Удерживайте Shift для ускорения. На клавиатуре WASD отвечает за ходьбу, стрелки влево и вправо за поворот, M открывает план, L меняет свет, E показывает детали обеденного стола или открывает постирочную. R сбрасывает приближение. Esc останавливает автотур.</p>
+<p>Коснитесь межкомнатной двери, чтобы пройти. При ходьбе двери открываются автоматически. Можно также выбрать номер на плане или название комнаты. Потяните экран, чтобы осмотреться. Приближайте детали колёсиком или двумя пальцами. В «Макете» перетаскивайте квартиру одним пальцем или мышью. Колёсико и два пальца приближают выбранный участок. Стрелки на панели поворачивают макет на 90°. Нажмите на процент, чтобы вернуть всю квартиру в кадр. Для перехода нажмите на комнату, затем «Войти».</p>
+<p>Удерживайте Shift для ускорения. На клавиатуре WASD отвечает за ходьбу, стрелки влево и вправо за поворот, M открывает план, L меняет свет, E открывает дверь перед вами, показывает детали обеденного стола или открывает постирочную. R сбрасывает приближение. Esc останавливает автотур.</p>
 <button id="toggleMeter" aria-pressed="false">Показать FPS</button>
-<h3>О проекте · Web 13</h3>__REVIEW__
+<h3>О проекте · Web 14</h3>__REVIEW__
 <p>Москва, ЖК «Лаврушинский». Эскизная модель студии Алёны Ильченко по плану застройщика. Площади даны по экспликации. Панорама Москвы приблизительная. У входной двери и в прихожей — плитка с кругами. В холле к детским и спальне родителей — дубовая ёлочка. Кнопка с ромбом позволяет сравнить покрытия холла. Альбом V показывает концепцию, детализация модели отличается. Открывание дверей и техники показано условно. Размеры, отделка и мебель уточняются.</p></div></dialog>
 <section id="loading"><div class="micro">Alena Ilchenko &nbsp; / &nbsp; Interior Design Studio</div><h1>Лаврушинский</h1><progress id="progress" max="1" value=".06"></progress><p>Загружаем квартиру в 3D</p></section>
 <section id="error" hidden><h2>3D-просмотр приостановлен</h2><p id="reason"></p><button id="fallbackModel">Открыть макет сверху</button>__REVIEW__<button onclick="location.reload()">Перезагрузить</button>__BACK__</section>

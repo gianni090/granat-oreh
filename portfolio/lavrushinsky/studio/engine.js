@@ -48,6 +48,24 @@ function getSceneContext(){
  if(!gl)throw Error('Для этой сцены нужен WebGL 2. Проверьте аппаратное ускорение в браузере.');
  return gl
 }
+// An entire bounding rectangle must project inside a continuous solid wall.
+// The projected extrema occur at its corners. Never cull across a doorway.
+function behindWall(cam,lo,hi){
+ for(let i=0;i<info.walls.length;i++){
+  const w=info.walls[i],a=w[0],b=1-a,d=w[1]-cam[a];
+  if(d>0?lo[a]<=w[1]:hi[a]>=w[1])continue;
+  const u=cam[b],k=d/((d>0?lo:hi)[a]-cam[a]),j=d/((d>0?hi:lo)[a]-cam[a]);
+  if(u+(lo[b]-u)*(lo[b]<u?k:j)>w[2]&&u+(hi[b]-u)*(hi[b]>u?k:j)<w[3])return true
+ }
+ return false
+}
+function drawGroups(){
+ return info.ranges.map(([a,s,l,x,y,z,X,Y,Z,id])=>{
+  const pad=!id?0:id<=8?1.27:id<=10?1.55:1.45;
+  return {a,s,l,ext:[(X-x)/2+pad,(Y-y)/2+pad,(Z-z)/2+(id>=15?pad:0)],c:[(x+X)/2,(y+Y)/2,(z+Z)/2],r:pad+hypot(X-x,Y-y,Z-z)*.5,
+          lo:[x-pad,y-pad],hi:[X+pad,Y+pad],indoor:z>=-.03&&Z<=3.37}
+ })
+}
 async function gpu(scene,lights,gl=getSceneContext()){
  const G=gl;
  function program(name){
@@ -64,6 +82,9 @@ async function gpu(scene,lights,gl=getSceneContext()){
   return {p,u:k=>k in loc?loc[k]:(loc[k]=G.getUniformLocation(p,k))}
  }
  const main=program('main'),sky=program('sky'),shadow=program('shadow'),T=G.TEXTURE_2D;
+ for(const prog of [main,shadow]){
+  G.useProgram(prog.p);G.uniform4fv(prog.u('hinges[0]'),new Float32Array(info.hinges.flat()))
+ }
  const vao=G.createVertexArray();G.bindVertexArray(vao);
  function buffer(t,b){G.bindBuffer(t,G.createBuffer());G.bufferData(t,b,G.STATIC_DRAW)}
  buffer(G.ARRAY_BUFFER,scene.v);buffer(G.ELEMENT_ARRAY_BUFFER,scene.idx);
@@ -148,59 +169,73 @@ async function gpu(scene,lights,gl=getSceneContext()){
  sizeMirror(32,32);G.bindFramebuffer(G.FRAMEBUFFER,null);
  G.useProgram(main.p);G.uniform3fv(main.u('palette[0]'),new Float32Array(info.pal.flat()));
  const shifts=new Float32Array(32),zero=[0,0,0,0];
- const chunks=info.ranges.map(([a,s,l,x,y,z,X,Y,Z])=>({a,s,l,c:[(x+X)/2,(y+Y)/2,(z+Z)/2],r:(z<.03&&Z>2.32?1.08:.18)+hypot(X-x,Y-y,Z-z)*.5}));
+ const chunks=drawGroups();
+ let economize=false;
  let currentHall=1,shiftY=0;function render(cam,right,up,forward,lens,dusk,model,plane,clip,w,h){
   G.viewport(0,0,w,h);G.clearColor(.949,.932,.892,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
   for(let prog of [sky,main]){
    if(model&&prog===sky)continue;
    G.useProgram(prog.p);G.uniform3fv(prog.u('eye'),cam);G.uniform3fv(prog.u('rightV'),right);
    G.uniform3fv(prog.u('upV'),up);G.uniform3fv(prog.u('fwd'),forward);G.uniform2fv(prog.u('lens'),lens);
-   G.uniform1f(prog.u('rise'),shiftY);G.uniform1f(prog.u('dusk'),dusk);if(prog===sky)G.drawArrays(G.TRIANGLES,0,3)
+   G.uniform1f(prog.u('rise'),shiftY);G.uniform1f(prog.u('dusk'),dusk);
   }
+  G.uniform1f(main.u('moving'),economize?1:0);
   G.uniform2fv(main.u('shift[0]'),shifts);G.uniform1f(main.u('hallOak'),currentHall);G.uniform4fv(main.u('mirrorPlane'),plane);G.uniform4fv(main.u('clipper'),clip);G.uniform2f(main.u('viewport'),w,h);G.uniform1f(main.u('mapMode'),model?1:0);
+  // Project each box onto the four view planes once per view.
+  const sides=[[lens[0],0],[-lens[0],0],[0,lens[1]],[0,-lens[1]]].map(([tx,ty])=>{
+   const n=forward.map((f,i)=>f*(1-(ty?Math.sign(ty)*shiftY:0))-tx*right[i]-ty*up[i]);
+   return [n,n.map(Math.abs)]
+  });
+  const forwardAbs=forward.map(Math.abs);
   const items=chunks.filter(o=>{
    const d=o.c.map((q,j)=>q-cam[j]),z=dot(d,forward);
    if(model){
     o.z=z;
     return Math.abs(dot(d,right))<=1/lens[0]+o.r&&Math.abs(dot(d,up))<=1/lens[1]+o.r
    }
-   if(z<-o.r)return false;
-   if(dot(o.c,clip)+clip[3]<-o.r)return false;
-   if(Math.abs(dot(d,right))*lens[0]>z+o.r*hypot(1,lens[0]))return false;
-   const vertical=dot(d,up)*lens[1]+z*shiftY;
-   if(vertical>z+o.r*hypot(1-shiftY,lens[1])|| -vertical>z+o.r*hypot(1+shiftY,lens[1]))return false;
-   if(cam[1]<7.72&&o.c[1]-o.r>11.8)return false;
-   if(cam[1]>13&&o.c[1]+o.r<5.4&&cam[0]<6.1)return false;
-   o.z=z;return true
+   const depth=dot(o.ext,forwardAbs);
+   if(z+depth<.038||dot(o.c,clip)+clip[3]<-o.r)return false;
+   for(const [normal,abs] of sides)if(dot(d,normal)+dot(o.ext,abs)<-.001)return false;
+   if(o.indoor&&clip===zero&&behindWall(cam,o.lo,o.hi))return false;
+   o.z=o.a?z:z-depth;return true
   });
   items.sort((a,b)=>a.a-b.a||(a.a?b.z-a.z:a.z-b.z));
-  let trans=false;
-  for(const o of items){
-   if(o.a&&!trans){G.enable(G.BLEND);G.blendFunc(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA);G.depthMask(false);trans=true}
-   G.drawElements(G.TRIANGLES,o.l,G.UNSIGNED_INT,o.s*4)
+  let j=0;
+  for(;j<items.length&&!items[j].a;j++){
+   const o=items[j];G.drawElements(G.TRIANGLES,o.l,G.UNSIGNED_INT,o.s*4)
   }
-  G.depthMask(true);G.disable(G.BLEND)
+  // Shade the distant skyline only in pixels not covered by the apartment.
+  if(!model){G.useProgram(sky.p);G.drawArrays(G.TRIANGLES,0,3);G.useProgram(main.p)}
+  if(j<items.length){
+   G.enable(G.BLEND);G.blendFunc(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA);G.depthMask(false);
+   for(;j<items.length;j++){
+    const o=items[j];G.drawElements(G.TRIANGLES,o.l,G.UNSIGNED_INT,o.s*4)
+   }
+   G.depthMask(true);G.disable(G.BLEND)
+  }
  }
  const mirrorVec=(v,n,c=0)=>{let l=2*(dot(v,n)+c);return v.map((x,j)=>x-l*n[j])};
- return function draw(state){currentHall=state.hallOak??1;
+ return function draw(state){economize=compactGPU&&!!state.inMotion;currentHall=state.hallOak??1;
   const w=canvas.width,h=canvas.height,{x,y,a,b:tilt,z,model,zoom,dusk,open,panel,wash}=state;
   const [b,off]=model?[tilt,0]:architecturalView(tilt);
   let cam=[x,y,z],right=[cos(a),sin(a),0],up=[-sin(a)*sin(b),cos(a)*sin(b),cos(b)],forward=[sin(a)*cos(b),-cos(a)*cos(b),sin(b)];
   let lens=[zoom*clamp(h/w*1.6,.91,1.48),0];lens[1]=lens[0]*w/h;shiftY=off*lens[1];
-  for(let i=0;i<10;i++){let k=model?1:open[i];shifts[i*2+2]=info.doors[i][2]*k;shifts[i*2+3]=info.doors[i][3]*k}
+  for(let i=0;i<10;i++){let k=model?1:open[i];shifts[i*2+2]=i<8?k:info.doors[i][2]*k;shifts[i*2+3]=i<8?0:info.doors[i][3]*k}
   shifts[22]=-1.194*panel;shifts[24]=1.194*panel;shifts[26]=shifts[28]=wash;shifts[30]=state.desk||0;
   // Refresh the sun map at the end of each hinge or sliding motion.
   // Never leave an invisible door casting shadows after opening it.
   if(!model && dusk<.995 && shifts.some((v,i)=>Math.abs(v-shadowShift[i])>.0001)){
    const stable=open.every(q=>q===0||q===1)&&[wash,panel,state.desk||0].every(q=>q===0||q===1);
-   if(stable){shadowShift.set(shifts);castShadow()}
+   if(stable&&!economize){shadowShift.set(shifts);castShadow()}
   }
   let mirrorPlane=zero;
   if(model){
    lens=modelLens(state,innerWidth,innerHeight);
    cam=[state.mapX-forward[0]*22,state.mapY-forward[1]*22,-forward[2]*22]
   }else{
-   const candidates=mirrors.map(m=>{let d=[m[4]-x,m[5]-y,0],l=hypot(...d),alignment=dot(d,forward)/l;return {m,l,score:alignment-l*.15,ok:l<4.2&&alignment>.14&&dot(cam,m)+m[3]>.03}}).filter(c=>c.ok).sort((a,b)=>b.score-a.score);
+   const candidates=mirrors.map(m=>{let d=[m[4]-x,m[5]-y,0],l=hypot(...d),alignment=dot(d,forward)/l;return {m,l,score:alignment-l*.15,ok:l<4.2&&alignment>.14&&dot(cam,m)+m[3]>.03&&
+    Math.abs(dot(d,right))*lens[0]<l*alignment+(.5*m[6]+.2)*hypot(1,lens[0])&&
+    !behindWall(cam,[m[4]-.56*m[6]*Math.abs(m[1]),m[5]-.56*m[6]*Math.abs(m[0])],[m[4]+.56*m[6]*Math.abs(m[1]),m[5]+.56*m[6]*Math.abs(m[0])])}}).filter(c=>c.ok).sort((a,b)=>b.score-a.score);
    if(candidates.length){
     const n=candidates[0].m.slice(0,4);mirrorPlane=n;
     const ratio=Math.min(1,(compactGPU?1024:1800)/Math.max(w,h));sizeMirror(Math.ceil(w*ratio),Math.ceil(h*ratio));

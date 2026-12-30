@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const h=fs.readFileSync('LV119_3D_13.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
+const h=fs.readFileSync('LV119_3D_14.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
 const el=()=>({classList:{toggle(){},add(){},remove(){}},dataset:{},style:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false;this.onclose?.()},append(){},querySelectorAll(){return[]},getContext(){return new Proxy({},{get:()=>()=>{}})}});
 const ids=new Map(Array.from(h.split('<script>')[0].matchAll(/ id="(.*?)"/g),v=>[v[1],el()]));
 for(const m of h.matchAll(/id="(view\d+)">([^<]+)<\/script>/g))ids.get(m[1]).textContent=m[2];
@@ -131,6 +131,12 @@ const test=`
  stick.onpointerdown({pointerId:1,clientX:50,clientY:16});
  for(let i=0;i<60;i++)manual(1/60);
  assert(S.y>11.94);
+ const paceBefore=glideY;
+ canvas.onpointerdown(point(2,225,230));canvas.onpointermove(point(2,260,230));
+ assert.equal(glideY,paceBefore);
+ stick.onpointerup({pointerId:1});
+ assert(look&&panTarget);const beforeDrag=panTarget[0];
+ canvas.onpointermove(point(2,286,226));assert.notEqual(beforeDrag,panTarget[0]);canvas.onpointerup(point(2,286,226));
  stick.onpointercancel();
  assert.equal(padY,0);
  const meter=$('meter');

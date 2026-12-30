@@ -69,8 +69,7 @@ for i,(l,g,name,mat,lo,hi) in enumerate(parts):
  if g==44 and y>18.90 and 6.32<x<7.412 and name in ('Clothes storage','Outline','Brass handle') and z<2.52:continue
  if g==44 and name=='Wardrobe carcass' and y>18.90:continue
  gid=0;flags=3
- if g==4 and name in ('Flush leaf','Handle') and x<10:
-  gid=min(range(8),key=lambda j:math.dist((x,y),doors[j][:2]))+1
+ if g==4 and name in ('Flush leaf','Handle','Jamb') and x<10:continue
  if g==6 and name in ('Glass','Latch') and x<-.30:
   if 1.49<y<2.48:gid=9
   if 18.25<y<19.75:gid=10
@@ -277,16 +276,6 @@ for x,y in [(-.236,-.92),(-1.515,18.98)]:
  cyl(3,x,y,.208,.044,.46);cyl(2,x,y,.006,.173,.051);cyl(46,x,y,.442,.232,.034)
 for x,y in [(2.78,-.788),(-1.00,1.09),(-1.21,17.655)]:
  cyl(40,x,y,.177,.169,.41)
-# extra frames on room doors
-for i,(x,y,dx,dy) in enumerate(doors[:8]):
- w=abs(dx+dy)-.131
- for s in [-1,1]:
-  for side in [-1,1]:
-   if dx:box(8,x+side*w/2,y+s*.031,1.218,.018,.012,2.107,0,i+1)
-   else:box(8,x+s*.031,y+side*w/2,1.218,.012,.018,2.107,0,i+1)
-  for z in [.167,.826,2.267]:
-   if dx:box(8,x,y+s*.031,z,w,.012,.018,0,i+1)
-   else:box(8,x+s*.031,y,z,.012,w,.018,0,i+1)
 # inset valet in the primary dressing room
 for x in [6.054,7.682]:box(54,x,19.255,1.63,.546,.565,3.12)
 box(53,6.87,19.512,1.62,1.085,.046,3.04)
@@ -310,6 +299,14 @@ exec(open('hall.py').read())
 exec(open('bedrooms.py').read())
 # Combine indexed surfaces
 exec(open("atelier.py").read())
+exec(open('doors14.py').read())
+# Opaque full-height spans only. No holes are inferred from the voxel field.
+walls=[]
+for _,group,name,material,lo,hi in parts:
+ if group!=3 or name!='Wall' or lo[2]>.01 or hi[2]<3.32:continue
+ axis=int(hi[0]-lo[0]>hi[1]-lo[1])
+ if hi[1-axis]-lo[1-axis]>.23:
+  walls.append([axis,round((lo[axis]+hi[axis])/2,4),round(lo[1-axis]+.012,4),round(hi[1-axis]-.012,4)])
 vox=np.zeros((80,512,288),'u1');block=np.zeros((512,288),'u1')
 ink=np.zeros_like(vox)
 draw=ctypes.CDLL('./voxel.so').draw;draw.argtypes=[ctypes.c_void_p]*4+[ctypes.c_int]*3;draw.restype=None
@@ -318,7 +315,7 @@ groups=defaultdict(list)
 for a,mat,gid,flags,seed in pieces:
  draw(vox.ctypes.data,block.ctypes.data,a.ctypes.data,ink.ctypes.data,len(a)//3,flags,mat)
  lo=a[:,:3].min(0);hi=a[:,:3].max(0);mid=(lo+hi)*.5
- group=(int(mat in (20,51,37)),int(mid[1]//2.45),int(mid[0]//2.45)) if (hi-lo).max()<5 else (0,-2,-2)
+ group=(int(mat in (20,51,37)),int(mid[1]//1.65),int(mid[0]//1.65),gid) if (hi-lo)[:2].max()<2.75 else (0,-2,-2,gid)
  buf=np.empty((len(a),12),'u1')
  buf[:,:6].view('<u2')[:]=np.round((a[:,:3]+3)*2400).clip(0,65535)
  buf[:,6:9]=np.round(a[:,3:6]*127+127).clip(0,254)
@@ -331,7 +328,7 @@ for key,group in sorted(groups.items()):
  p=v.view('u1').reshape(-1,12)[:,:6].view('<u2')/2400-3
  lo=np.round(p.min(0)-.02,3);hi=np.round(p.max(0)+.02,3)
  V.append(v);I.append(b.astype('<u4')+sv)
- meta.append([key[0],sidx,len(b),*lo,*hi])
+ meta.append([key[0],sidx,len(b),*lo,*hi,key[3]])
  sv+=len(v);sidx+=len(b)
 print('totals',len(pieces),sv,sidx,vox.sum()//255)
 # swept envelope of the pouf + extended writing flap, kept clear when routing
@@ -367,12 +364,12 @@ raster(V.ctypes.data,I.ctypes.data,len(I),height.ctypes.data)
 shadow=sum(nd.gaussian_filter((height<z*255).astype('f'),sigma)*weight
            for z,sigma,weight in [(.127,1.35,.34),(.31,5.,.28),(.695,12.,.22)])
 from PIL import Image
-Image.fromarray(np.uint8(shadow*255)).save('../assets/contact13.jpg',quality=95)
+Image.fromarray(np.uint8(shadow*255)).save('../assets/contact14.jpg',quality=95)
 V.tofile('v.bin');I.tofile('i.bin');vox.tofile('vox.bin');ink.tofile('ink.bin')
 # improve gzip locality
 diff=np.diff(I.astype('i4'),prepend=0).astype('<i4')
 payload=V.view('u1').reshape(-1,12).T.copy().tobytes()+diff.view('u1').reshape(-1,4).T.copy().tobytes()+vox.tobytes()+np.minimum(255,clear*20).astype('u1').tobytes()
 (G/'scene.gz').write_bytes(gzip.compress(payload,compresslevel=5,mtime=0))
 mats=json.load(open('mats.json'));pal=[[round(min(1,c**.4545),4) for c in col[:3]] for col,_,_,_ in mats.values()]
-data=dict(nv=sv,ni=sidx,ranges=meta,pal=pal,doors=doors)
+data=dict(nv=sv,ni=sidx,ranges=meta,pal=pal,doors=doors,hinges=hinges,walls=walls)
 (G/'info.json').write_text(json.dumps(data,separators=(',',':')))

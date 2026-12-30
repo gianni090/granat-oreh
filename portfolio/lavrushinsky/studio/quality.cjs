@@ -13,7 +13,7 @@ for(let i=-125;i<=125;i++){
 }
 for(const [innerWidth,innerHeight,devicePixelRatio,compactGPU] of [[1920,1080,1,false],[390,844,3,true],[1440,900,2,false],[844,390,3,true],[3840,2160,1,false]]){
  let renderMode,dirty=false;
- const canvas={},context={getParameter:()=>8192},localStorage={getItem(){},setItem(){}},els={quality:{setAttribute(){}},qualityHint:{}},$=id=>els[id];
+ const S={},canvas={},context={getParameter:()=>8192},localStorage={getItem(){},setItem(){}},els={quality:{setAttribute(){}},qualityHint:{}},$=id=>els[id];
  const resizeNow=eval(policy+';resize');
  resizeNow();
  const pixels=()=>canvas.width*canvas.height;
@@ -22,7 +22,7 @@ for(const [innerWidth,innerHeight,devicePixelRatio,compactGPU] of [[1920,1080,1,
  const bottom=pixels();assert(bottom<still);
  for(let i=0;i<270;i++)renderMode(now+=16,true);
  const recovered=pixels();assert(recovered>bottom);
- renderMode(now+=330,false);assert.equal(pixels(),still);
+ renderMode(now+=330,false);assert.equal(pixels(),still);assert(!S.inMotion);
  els.quality.onclick();
  const locked=pixels();assert(locked>=still);
  for(let i=0;i<100;i++)renderMode(now+=80,true);

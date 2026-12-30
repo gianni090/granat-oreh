@@ -24,12 +24,12 @@ if '--mesh' in sys.argv:
  run('g++','-O3','-ffast-math','-fopenmp','field.cpp','-o','field')
  run('./field')
  run(sys.executable,'bake.py')
- shutil.copyfile(W/'scene.gz',A/'mesh13.bin')
- shutil.copyfile(W/'lights.gz',A/'light13.bin')
+ shutil.copyfile(W/'scene.gz',A/'mesh14.bin')
+ shutil.copyfile(W/'lights.gz',A/'light14.bin')
  shutil.copyfile(W/'info.json','scene.json')
 engine=txt('engine.js')
 route=txt('route.js').replace('__ROOMS__',dump(rooms))
-ctrl=txt('controller.js')
+ctrl=txt('doors.js')+'\n'+txt('controller.js')
 model=txt('model.js')
 photos=json.loads(txt(root/'album.json'))
 pairs=[5,7,8,6,12,3,1,14,16,20,21,23,27,28,30,33,34,11,32,35,3,19,26,9,10,7]
@@ -46,7 +46,7 @@ def page(online):
  for key,val in {'MARK':txt(root/'mark.svg'),'CG':enc(root/'fonts/cormorant-garamond.woff'),'MAN':enc(root/'fonts/manrope.woff'),'PLAN':enc(root/'plan12.png'),'COVER':enc(web/'album5/05.webp')}.items():html=html.replace('__'+key+'__',val)
  e=engine;g=gallery
  paths={k:'assets/'+v+'09.jpg' for k,v in assets.items()}
- paths.update(nightMaps='assets/night13.jpg',contactMap='assets/contact13.jpg',roomMaps='assets/rooms13.jpg',scene='assets/mesh13.bin',lights='assets/light13.bin')
+ paths.update(nightMaps='assets/night14.jpg',contactMap='assets/contact14.jpg',roomMaps='assets/rooms14.jpg',scene='assets/mesh14.bin',lights='assets/light14.bin')
  if online:
   e=e[:e.index('function bytes(')]+"""async function inflate(k){
    const r=await fetch(assets[k]);if(!r.ok)throw Error('Не удалось получить '+assets[k]);
@@ -55,7 +55,7 @@ def page(online):
   """+e[e.index('function unpack('):]
   e=e.replace("im.src='data:image/jpeg;base64,'+assets[k]","im.src=assets[k]")
   g=g.replace("'data:image/webp;base64,'+$('view'+page).textContent",dump(albumPaths)+"[page]")
-  urls={k:v+'?v=13' for k,v in paths.items()}
+  urls={k:v+'?v=14' for k,v in paths.items()}
  else:
   urls={k:enc(web/v) for k,v in paths.items()}
   html=html.replace('<script>', ''.join('<script type="application/octet-stream" id="view%d">%s</script>'%(i,enc(web/albumPaths[i])) for i in range(36))+'<script>')
@@ -68,5 +68,5 @@ def page(online):
  return html
 dest=web/'tour.html'
 dest.write_text(page(True))
-if '--offline' in sys.argv:Path('LV119_3D_13.html').write_text(page(False))
+if '--offline' in sys.argv:Path('LV119_3D_14.html').write_text(page(False))
 print('Built', dest.resolve())

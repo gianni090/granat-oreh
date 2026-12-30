@@ -9,7 +9,7 @@ in float visibility;
 uniform vec3 eye;
 uniform vec4 clipper;
 uniform vec2 viewport;
-uniform float dusk,mapMode;
+uniform float dusk,mapMode,moving;
 uniform sampler2D botany,art,noiseMap,mirror,sky;
 uniform sampler3D density,lamps;
 uniform sampler2DShadow shade;
@@ -32,11 +32,12 @@ float sunshadow(vec3 p){
  float vis=0.;
  // Even disc in light space. Match the penumbra width across texture sizes.
  float radius=mix(1.55,5.4,smoothstep(.12,5.6,p.x))*float(textureSize(shade,0).x)/4096.;
- for(int i=0;i<14;i++){
-   float ang=(float(i)+.23)*2.399963,dr=sqrt((float(i)+.5)/14.)*radius;
+ int samples=moving>.5?5:14;
+ for(int i=0;i<samples;i++){
+   float ang=(float(i)+.23)*2.399963,dr=sqrt((float(i)+.5)/float(samples))*radius;
    vis+=texture(shade,k+vec3(r*vec2(cos(ang),sin(ang))*dr,0.));
  }
- return vis/14.;
+ return vis/float(samples);
 }
 uniform highp sampler2D veneer,fabric,toile,stone,ornament;
 uniform float hallOak;
@@ -261,15 +262,15 @@ void main(){
   outColor=vec4(milk+.04*max(n.z,0.),1.);return;
  }else if(M==28||M==45){
   col+=vec3(.039,.032,.025)*(refl.z+.7);sheen=.21;
- }else{col+=.025*rnd(uv*228.)+.011*rnd(uv*5.);if(M==9||M==14)col*=vec3(1.45,1.06,.87);}
+ }else if(M<72&&M!=18&&M!=8&&M!=41&&M!=4){col+=.013*rnd(uv*228.)+.007*rnd(uv*5.);if(M==9||M==14)col*=vec3(1.45,1.06,.87);}
 
  if(passage&&(M==18||M==41||M==8)){
-  float paper=.033*rnd(uv*197.)+.013*rnd(uv*11.)+.011*rnd(uv*57.);
+  float paper=.008*rnd(uv*197.)+.004*rnd(uv*11.);
   col=(M==8?vec3(.973,.921,.847):vec3(.902,.837,.756))*(1.+paper);
   bump=.00065;relief=paper;sheen=.024;
  }
  if((M==18||M==8||M==41||M==4||M==68)&&!passage){
-   float plaster=.022*rnd(uv*225.)+.012*rnd(uv*55.)+.010*rnd(uv*5.);
+   float plaster=.007*rnd(uv*225.)+.004*rnd(uv*55.);
    col*=1.+plaster;
    if(M!=8){bump=.0007;relief=plaster;}
    sheen+=.008;
@@ -349,6 +350,8 @@ void main(){
   vec3 base=mix(col,vec3(.931,.894,.853),.50)+.04*grain;
   col=mix(base,redStone?vec3(.398,.082,.135):vec3(.075,.143,.225),clamp(pigment,0.,.94));sheen=.156;
  }
+ if(M==74){col*=1.+.006*rnd(uv*164.);sheen=.017;}
+ if(M==72||M==75){sheen=.085+.071*fr;}
  if(M==71){col=vec3(.332,.154,.049)+vec3(.12,.06,.02)*fr;sheen=.36;}
  if(M==5&&P.x>9.8&&P.y<5.){col=vec3(.56,.65,.696);sheen=.14;}
 
@@ -380,12 +383,13 @@ void main(){
  float ao=clamp(1.086-.4*ao1-.51*ao2-.67*ao3-.74*ao4,.5,1.);
  vec3 tangent=normalize(cross(n,abs(n.z)>.72?vec3(1.,0.,0.):vec3(0.,0.,1.))),binormal=cross(n,tangent);
  float sideOccl=0.;
- for(int i=0;i<4;i++){
-   float theta=6.283185*(float(i)+.19)/4.;
+ int sides=moving>.5?2:4;
+ for(int i=0;i<sides;i++){
+   float theta=6.283185*(float(i)+.19)/float(sides);
    vec3 ray=scl*(.72*n+tangent*cos(theta)+binormal*sin(theta));
    sideOccl+=.60*occ(loc+ray*.113,.56)+.4*occ(loc+ray*.26,1.66);
  }
- ao*=clamp(1.026-.083*sideOccl,.754,1.);
+ ao*=clamp(1.026-.332*sideOccl/float(sides),.754,1.);
  ao=pow(ao,.81);
  vec4 lightMap=lightAt(loc+r*.104);
  float glow=lightAt(loc+r*.038).r;
@@ -446,10 +450,15 @@ void main(){
  dayCol+=tintBounce+vec3(.038,.041,.046);
  evening+=tintBounce*.24+vec3(.021,.016,.012);
  // Grazing daylight and directional relief on cornice returns.
- if(M==8||M==18||M==41||M==68||M==4){
+ if(M==8||M==18||M==41||M==68||M==4||M>=72){
   float edgeLight=dot(n,normalize(vec3(-.72,-.44,-.38)));
   dayCol+=vec3(.067,.064,.061)+.084*edgeLight+vec3(.018,.021,.028)*facingGlass;
   evening+=vec3(.062,.048,.032)*(.68+edgeLight);
+ }
+ // Prevent the coarse room volume from tinting pale paint at skirting height.
+ if(M==8||M==18||M==41||M==4||M>=72){
+   ao=mix(ao,1.,M>=72?.46:.31);
+   dayCol*=vec3(.985,1.005,1.044);
  }
  vec3 lit=mix(dayCol,evening,dusk);
  if(cloth){
@@ -553,7 +562,7 @@ void main(){
        if(M==45)result=result*.46+env*(.099+.21*fres)+.092*hdr;
        if(M==37){
          float sparkle=pow(max(0.,dot(refl,normalize(vec3(-.6,.24,.77)))),26.);
-         vec3 transmitted=roomReflection(P,refract(-v,n,.659),1.25);
+         vec3 transmitted=moving>.5?env:roomReflection(P,refract(-v,n,.659),1.25);
          result=mix(result,transmitted,.46);
          if(P.y<7. && P.y>5.5 && P.x>2.&&P.x<4.8){
           // Edge reflections follow the cuts in each suspended pane.
@@ -587,9 +596,9 @@ void main(){
   if(M==61||M==62||M==63)result+=col*(.065+.09*fr)*ao;
  }
  if(mapMode>.5)result=col*(.92+.19*n.z)*ao;
- result=max(result*1.073-.029,vec3(.0));
- result=mix(result,vec3(dot(result,vec3(.28,.61,.11))),.034);
- result+=.0023*rnd(gl_FragCoord.xy);
+ result=max(result*1.114-.051,vec3(.0));
+ result=mix(result,vec3(dot(result,vec3(.28,.61,.11))),.012);
+ result*=mix(vec3(.995,1.005,1.021),vec3(1.),dusk);
  vec3 shoulder=max(result-.718,vec3(0.));
  result=min(result,vec3(.718))+shoulder/(1.+shoulder/.282);
  outColor=vec4(result,opacity);

@@ -40,7 +40,7 @@ int main(){
  struct RGB {float r,g,b;};
  static RGB albedo[256],prevLight[N],nextLight[N];
  for(auto& c:albedo)c={.67,.62,.56};
- for(int m:{0,4,8,18,36,41,46,48})albedo[m]={.81,.765,.69};
+ for(int m:{0,4,8,18,36,41,46,48,72,74,75})albedo[m]={.81,.765,.69};
  for(int m:{21,22,23,24,25,26,27})albedo[m]={.53,.32,.16};
  for(int m:{52,53,54,69})albedo[m]={.25,.115,.056};
  for(int m:{2,3,7,17,29,63,67})albedo[m]={.37,.19,.076};

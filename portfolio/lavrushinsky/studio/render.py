@@ -37,9 +37,9 @@ gl.glPixelStorei(3317,1)
 tex(11,'ornament','walk/relief.jpg');tex(12,'stone','walk/stone.jpg');tex(10,'toile','walk/toile.jpg');tex(8,'veneer','walk/wood.jpg');tex(9,'fabric','walk/cloth.jpg');tex(2,'sky','walk/moscow.jpg');tex(7,'botany','walk/botany.jpg');tex(0,'art','walk/art.jpg');tex(1,'noiseMap',None,wrap=10497);
 tex(3,'density','vox.bin',288,512,80);tex(4,'lamps','field.bin',144,256,80,mips=False)
 capture='CAPTURE' in os.environ
-tex(13,'roomMaps','walk/stone.jpg' if capture else '../assets/rooms13.jpg')
-tex(15,'nightMaps','walk/stone.jpg' if capture else '../assets/night13.jpg')
-tex(14,'contactMap','../assets/contact13.jpg')
+tex(13,'roomMaps','walk/stone.jpg' if capture else '../assets/rooms14.jpg')
+tex(15,'nightMaps','walk/stone.jpg' if capture else '../assets/night14.jpg')
+tex(14,'contactMap','../assets/contact14.jpg')
 gl.glUseProgram(ma);f(ma,'localSpec',0 if capture else 1)
 shadow=tex(5,'shade',None,4096,2048,mips=False);mirror=tex(6,'mirror',None,W,H,mips=False)
 def fb(t,depth=False):
@@ -64,10 +64,30 @@ if os.getenv("AA")=="4":
  outfb=target(4);resolve=target(0)
 
 gl.glEnable(2929);gl.glDepthFunc(515)
-def draw(alpha=0):
- for a,s,l,*_ in info['ranges']:
+def capture_groups(cam,fwd):
+ groups=[]
+ axis=np.argmax(np.abs(fwd))
+ for chunk in info['ranges']:
+  a,s,l,x,y,z,X,Y,Z,g=chunk
+  center=np.array([(x+X)/2,(y+Y)/2,(z+Z)/2])-cam
+  ext=np.array([X-x,Y-y,Z-z])*.5
+  far=center@fwd+ext[axis]
+  if far<=0 or any(abs(center[t])-ext[t]>far for t in range(3) if t!=axis):continue
+  if z>=-.03 and Z<=3.37:
+   hidden=False
+   for i,plane,low,high in info['walls']:
+    j=1-i
+    d=plane-cam[i]
+    if abs(center[i])<=ext[i] or d*center[i]<=0 or abs(center[i])-ext[i]<=abs(d):continue
+    values=[cam[j]+d*(center[j]+e*ext[j])/(center[i]+f*ext[i]) for e in (-1,1) for f in (-1,1)]
+    if min(values)>low and max(values)<high:hidden=True;break
+   if hidden:continue
+  groups.append((center@fwd-ext[axis],chunk))
+ return [q for _,q in sorted(groups)]
+def draw(alpha=0,groups=None):
+ for a,s,l,*_ in info['ranges'] if groups is None else groups:
   if a==alpha:gl.glDrawElements(4,l,5125,P(s*4))
-gl.glBindFramebuffer(36160,sf);gl.glViewport(0,0,4096,2048);gl.glClear(256);gl.glUseProgram(sh);draw();err()
+gl.glBindFramebuffer(36160,sf);gl.glViewport(0,0,4096,2048);gl.glClear(256);gl.glUseProgram(sh);floats(sh,'hinges',info['hinges'],4);draw();err()
 def view(cam,right,up,fwd,lens,dusk,mirrorplane=[0]*4,clip=[0]*4,mode=0,rise=0):
  gl.glViewport(0,0,W,H);gl.glClearColor(F(.95),F(.925),F(.87),F(1));gl.glClear(16640)
  for p in (sk,ma):
@@ -80,9 +100,15 @@ def view(cam,right,up,fwd,lens,dusk,mirrorplane=[0]*4,clip=[0]*4,mode=0,rise=0):
  if 'wash' in os.environ:shift[13:15,0]=[1,1]
  if mode or 'open' in os.environ:
   for i,t in enumerate(info['doors']):shift[i+1]=t[2:]
+ shift[1:9,:]=[float(os.environ.get('doors',int(mode or 'open' in os.environ))),0]
+ floats(ma,'hinges',info['hinges'],4);f(ma,'moving',float(os.environ.get('MOVING',0)))
  floats(ma,'shift',shift,2)
- draw();gl.glEnable(3042);gl.glBlendFunc(770,771);gl.glDepthMask(0);draw(1);gl.glDepthMask(1);gl.glDisable(3042);err()
+ groups=capture_groups(cam,fwd) if capture else None
+ draw(0,groups);gl.glEnable(3042);gl.glBlendFunc(770,771);gl.glDepthMask(0);draw(1,groups);gl.glDepthMask(1);gl.glDisable(3042);err()
 def shot(name,x,y,tx,ty,tilt=-.1,dusk=0,z=1.56,mode=0,plane=None,zoom=1):
+ if 'doors' in os.environ:
+  gl.glBindFramebuffer(36160,sf);gl.glViewport(0,0,4096,2048);gl.glClear(256);gl.glUseProgram(sh)
+  shift=np.zeros((16,2),'f');shift[1:9,0]=float(os.environ['doors']);floats(sh,'shift',shift,2);draw();err()
  a=atan2(tx-x,y-ty)
  q=max(0.,min(1.,(abs(tilt)-.235)/.51))
  b=tilt if mode else tilt*q*q*(3-2*q)

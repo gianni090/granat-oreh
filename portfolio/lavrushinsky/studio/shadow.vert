@@ -2,11 +2,18 @@
 layout(location=0) in vec3 XYZ;
 layout(location=2) in vec3 tags;
 uniform vec2 shift[16];
+uniform vec4 hinges[8];
 void main(){
  vec3 T=XYZ/2400.-3.;
  vec3 P=T;
  int id=int(tags.y);
- if(id>=13&&id<=14){
+ mat2 leafRotation=mat2(1.);
+ if(id>=1&&id<=8){
+   vec4 pin=hinges[id-1];
+   float a=pin.z*shift[id].x;
+   leafRotation=mat2(cos(a),sin(a),-sin(a),cos(a));
+   P.xy=pin.xy+leafRotation*(T.xy-pin.xy);
+ }else if(id>=13&&id<=14){
   vec2 hinge=vec2(id==13?4.721:5.453,21.074);
   float q=shift[id].x*(id==13?-1.544:1.544);
   mat2 R=mat2(cos(q),sin(q),-sin(q),cos(q));

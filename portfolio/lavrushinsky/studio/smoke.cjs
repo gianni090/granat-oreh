@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const h=fs.readFileSync('LV119_3D_14.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
+const h=fs.readFileSync('LV119_3D_15.html','utf8'),code=h.split('<script>')[1].split('</script>')[0];
 const el=()=>({classList:{toggle(){},add(){},remove(){}},dataset:{},style:{},setAttribute(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false;this.onclose?.()},append(){},querySelectorAll(){return[]},getContext(){return new Proxy({},{get:()=>()=>{}})}});
 const ids=new Map(Array.from(h.split('<script>')[0].matchAll(/ id="(.*?)"/g),v=>[v[1],el()]));
 for(const m of h.matchAll(/id="(view\d+)">([^<]+)<\/script>/g))ids.get(m[1]).textContent=m[2];

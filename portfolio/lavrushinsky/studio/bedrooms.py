@@ -125,13 +125,6 @@ def curtainsLV(y0,y1):
    surface(m,pleat,88,22,-side)
    if m==51:
     a,mat,gid,flags,seed=pieces[-1];pieces[-1]=(a,mat,gid,0,seed)
-def perimeter(a,b):
- for y,d in [(a,1),(b,-1)]:
-  trim(1.85,y+d*.111,3.7,0,58)
-  box(8,1.85,y+d*.017,.082,3.70,.033,.164)
-  strip(8,1.85,y+d*.023,.166,3.70,.044,.023)
- for x in [.138,3.572]:trim(x,(a+b)*.5,b-a-.06,1,58)
-perimeter(8.62,12.82);perimeter(12.98,17.17)
 curtainsLV(9.56,12.63);curtainsLV(14.06,17.14)
 # 06 · dusty rose, upholstered channels, a framed abstract print.
 box(56,1.741,11.459,.012,2.143,2.57,.022)

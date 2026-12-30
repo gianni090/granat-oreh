@@ -60,10 +60,11 @@ function behindWall(cam,lo,hi){
  return false
 }
 function drawGroups(){
+ // Bounds include 20 mm padding plus the 3 mm overlap hidden inside the ceiling.
  return info.ranges.map(([a,s,l,x,y,z,X,Y,Z,id])=>{
   const pad=!id?0:id<=8?1.27:id<=10?1.55:1.45;
   return {a,s,l,ext:[(X-x)/2+pad,(Y-y)/2+pad,(Z-z)/2+(id>=15?pad:0)],c:[(x+X)/2,(y+Y)/2,(z+Z)/2],r:pad+hypot(X-x,Y-y,Z-z)*.5,
-          lo:[x-pad,y-pad],hi:[X+pad,Y+pad],indoor:z>=-.03&&Z<=3.37}
+          lo:[x-pad,y-pad],hi:[X+pad,Y+pad],indoor:z>=-.03&&Z<=3.374}
  })
 }
 async function gpu(scene,lights,gl=getSceneContext()){

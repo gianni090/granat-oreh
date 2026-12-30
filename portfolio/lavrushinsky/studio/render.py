@@ -37,9 +37,9 @@ gl.glPixelStorei(3317,1)
 tex(11,'ornament','walk/relief.jpg');tex(12,'stone','walk/stone.jpg');tex(10,'toile','walk/toile.jpg');tex(8,'veneer','walk/wood.jpg');tex(9,'fabric','walk/cloth.jpg');tex(2,'sky','walk/moscow.jpg');tex(7,'botany','walk/botany.jpg');tex(0,'art','walk/art.jpg');tex(1,'noiseMap',None,wrap=10497);
 tex(3,'density','vox.bin',288,512,80);tex(4,'lamps','field.bin',144,256,80,mips=False)
 capture='CAPTURE' in os.environ
-tex(13,'roomMaps','walk/stone.jpg' if capture else '../assets/rooms14.jpg')
-tex(15,'nightMaps','walk/stone.jpg' if capture else '../assets/night14.jpg')
-tex(14,'contactMap','../assets/contact14.jpg')
+tex(13,'roomMaps','walk/stone.jpg' if capture else '../assets/rooms15.jpg')
+tex(15,'nightMaps','walk/stone.jpg' if capture else '../assets/night15.jpg')
+tex(14,'contactMap','../assets/contact15.jpg')
 gl.glUseProgram(ma);f(ma,'localSpec',0 if capture else 1)
 shadow=tex(5,'shade',None,4096,2048,mips=False);mirror=tex(6,'mirror',None,W,H,mips=False)
 def fb(t,depth=False):

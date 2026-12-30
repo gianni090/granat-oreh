@@ -71,6 +71,9 @@ void main(){
  if(M==73)B=vec3(.618,.544,.43);
  if(M==74)B=vec3(.875,.838,.778);
  if(M==75)B=vec3(.962,.938,.878);
+ if(M==76)B=vec3(.926,.894,.843);
+ if(M==77)B=vec3(.679,.622,.552);
+ if(M==79)B=vec3(.845,.805,.741);
  vec3 d=P-eye;
  float z=dot(d,fwd);
  vec2 q=vec2(dot(d,rightV),dot(d,upV))*lens;

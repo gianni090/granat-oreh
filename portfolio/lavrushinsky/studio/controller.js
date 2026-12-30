@@ -373,11 +373,19 @@ function events(){
 function beginAtHash(){
  const h=location.hash.slice(1),key={tv:'panel',closed:'utility',evening:'living'}[h]||h;
  const i=stops.findIndex(s=>s[0]===key);jump(Math.max(0,i));
- if(h==='door'){
-  const k=nearest(4.53,6.51,.85,1);
+ // The review links enter normal walk mode at a reproducible view.
+ const detailView={
+  door:[4.53,6.51,8.25,6.12,-.155],
+  corner:[6.425,6.525,8.17,9.20,.190],
+  skirting:[6.425,6.525,8.17,9.20,-.295],
+  cornice:[7.50,7.63,8.17,9.20,.687]
+ }[h];
+ if(Array.isArray(detailView)){
+  const [x,y,tx,ty,pitch]=detailView;
+  const k=nearest(x,y,.85,1);
   if(k>=0){
-   [S.x,S.y]=pos(k);S.a=atan2(8.25-S.x,S.y-6.12);S.b=-.155;S.zoom=1;
-   syncDoors();$('hint').hidden=true;try{history.replaceState(null,'','#door')}catch{}
+   [S.x,S.y]=pos(k);S.a=atan2(tx-S.x,S.y-ty);S.b=pitch;S.zoom=1;
+   syncDoors();$('hint').hidden=true;try{history.replaceState(null,'','#'+h)}catch{}
   }
  }
  if(h==='closed')wash=S.wash=0;if(h==='evening'&&!dark)daylight()

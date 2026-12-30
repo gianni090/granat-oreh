@@ -57,6 +57,11 @@ const script=String.raw`
   }
  }
  console.log('Joystick sprint in both directions OK');
+ for(const anchor of ['corner','skirting','cornice']){
+  location.hash='#'+anchor;beginAtHash();assert.equal(location.hash,'#'+anchor);
+  assert(walkable[cell(S.x,S.y)]&&roomAt(S.x,S.y)===1);
+  if(anchor!=='cornice')assert(hypot(S.x-6.425,S.y-6.525)<.001)
+ }
  location.hash='#door';beginAtHash();console.log('Reference view',S.x,S.y,S.a,S.b);
  let u=atan2(8.25-S.x,S.y-5.845);
  assert.equal(doorRay(sin(u),-cos(u),-.12),0);

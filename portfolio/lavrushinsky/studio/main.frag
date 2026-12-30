@@ -87,6 +87,18 @@ vec3 roomReflection(vec3 origin,vec3 ray,float lod){
  if(dusk>.999)return night;
  return mix(textureLod(roomMaps,at,level).rgb,night,dusk);
 }
+float hashBoard(vec2 cell){
+ vec3 p=fract(vec3(cell.xyx)*vec3(.1031,.103,.0973));
+ p+=dot(p,p.yzx+33.33);
+ return fract((p.x+p.y)*p.z);
+}
+float lineAA(float d,float halfWidth,float pixel){
+ float p=max(.00001,pixel);
+ return clamp((halfWidth+.5*p-d)/p,0.,min(1.,2.*halfWidth/p));
+}
+float roomEdge(vec2 p,vec2 lo,vec2 hi){
+ vec2 v=min(p-lo,hi-p);return min(v.x,v.y);
+}
 void main(){
  if(M==8&&P.x>6.41&&P.x<7.09&&P.y>4.83&&P.y<5.51&&P.z>.19&&P.z<3.13)discard;
  if(dot(vec4(P,1.),clipper)<-.002)discard;
@@ -101,7 +113,10 @@ void main(){
  bool top=abs(n.z)>.65;
  vec2 uv=top?T.xy:vec2(abs(n.x)>.65?T.y:T.x,T.z);
  vec3 col=B;
- bool passage=P.y>9.2&&P.y<17.31&&P.x>6.23&&P.x<8.194;
+ // Feather the light over the foyer, not the physical border of the inlay.
+ float hallMix=smoothstep(8.34,10.04,P.y)*(1.-smoothstep(17.06,17.4,P.y))
+    *smoothstep(6.11,6.37,P.x)*(1.-smoothstep(7.94,8.52,P.x));
+ float foyerMix=smoothstep(7.89,8.71,P.x)*smoothstep(8.98,9.64,P.y)*(1.-smoothstep(11.45,11.86,P.y));
  float sheen=.04;
  float opacity=1.;float bump=0.;float relief=0.;
  // Single floor plane. Only the zone mask chooses the finish.
@@ -111,38 +126,65 @@ void main(){
  bool gallery=P.y>=9.13&&P.y<17.25&&P.x>=(P.y<12.91?6.985:6.2)&&P.x<8.19;
  bool runner=entry||(hallOak<.5&&gallery);
  bool bath=(P.y>=4.87&&P.y<6.94&&P.x>8.25)||(P.x>3.78&&P.y>10.9&&P.y<14.855&&P.x<(P.y<12.9?6.985:6.2))||(P.x>4.6&&P.y>19.62);
+ // Widths refer to the normal across a board or to a stone joint in metres.
+ // Derivatives come from world position before any repeated or mirrored UV.
+ vec2 px=max(fwidth(P.xy),vec2(.00003));
  if(floorSurface&&(runner||kitchen||bath)){
+  vec2 root=runner?vec2(8.192,9.13):kitchen?vec2(7.265,.515):vec2(4.68,19.70);
+  vec2 size=runner?vec2(.4):kitchen?vec2(.81,1.005):vec2(.60,.90);
+  vec2 tile=(P.xy-root)/size;
+  vec2 pos=abs(fract(tile+.5)-.5)*size;
+  float variation=hashBoard(floor(tile));
+  float grout=max(lineAA(pos.x,.00095,px.x),lineAA(pos.y,.00095,px.y));
   vec3 ivory=swatch(stone,P.xy*.45,vec2(1.,0.));
-  col=mix(vec3(.952,.926,.879),ivory,.52);
+  col=mix(vec3(.952,.926,.879),ivory,.52)*(1.+.046*(variation-.5));
   vec3 portoro=swatch(stone,P.xy*.86,vec2(1,1))*.89+vec3(.092,.061,.042);
   if(runner){
-   vec2 q=abs(fract((P.xy-vec2(8.192,9.13))/.4)-.5);
-   float aa=clamp(fwidth(q.x)+fwidth(q.y),.004,.095)*.51;
-   float mask=smoothstep(.424-aa,.424+aa,length(vec2(q.x,.426-q.y)))*(1.-smoothstep(.413-aa,.413+aa,max(q.x,q.y)));
+   vec2 q=abs(fract(tile)-.5);
+   float aa=clamp((px.x+px.y)*1.25,.0001,.085);
+   float curve=length(vec2(q.x,.426-q.y));
+   float mask=smoothstep(.424-aa,.424+aa,curve)*(1.-smoothstep(.413-aa,.413+aa,max(q.x,q.y)));
    col=mix(col,portoro,mask);
+   grout*=.72*smoothstep(.417-aa,.427+aa,curve);
+   col*=1.-.11*lineAA(abs(curve-.424)*.4,.0011,(px.x+px.y)*.65);
   }else if(kitchen){
    float edge=min(min(P.x-7.265,10.578-P.x),min(4.576-P.y,P.y-.515));
    float aa=clamp(fwidth(edge)*.67,.0006,.03);
    float trim=smoothstep(-aa,aa,edge)*(1.-smoothstep(.075-aa,.075+aa,edge));
    col=mix(col,portoro,trim);
+   grout*=1.-trim;
+   col=mix(col,vec3(.694,.512,.296),lineAA(abs(edge-.089),.0025,aa*1.5));
   }
-  sheen=.25;
+  col=mix(col,vec3(.48,.428,.369),.55*grout);
+  bump=.00054;relief=.32*(ivory.g-.75)-.21*grout;
+  sheen=(.235+.035*variation)*(1.-.82*grout);
  }else if(floorSurface){
+  // Matched French chevrons. The existing spine, direction and module stay fixed.
   float u=(P.x-7.604)/.592;
   float dir=mod(floor(u),2.)<.5?1.:-1.;
   float t=(P.y+(fract(u)-.5)*.592*dir)/.1696;
-  vec2 panel=vec2(u,t),id=floor(panel);
-  float variant=fract(sin(dot(mod(id,43.),vec2(12.32,34.65)))*1488.);
-  vec2 wood=vec2(t*.112,(P.x-dir*P.y)*.7071)+variant*11.;
-  float growth=rnd(wood*vec2(7.,.95));
-  float gx=wood.x+.013*growth+.002*sin(wood.y*3.);
-  float grain=.095*rnd(vec2(gx*62.,wood.y*2.6))+.127*rnd(vec2(gx*292.,wood.y*6.))+.058*rnd(vec2(gx*890.,wood.y*15.))+.045*growth+.021*sin(gx*392.+growth*6.);
-  vec2 seam=abs(fract(panel)-.5),aa=max(fwidth(panel),vec2(.0001));
-  vec2 gap=smoothstep(.5-aa*.61-vec2(.001,.004),vec2(.5),seam)*min(vec2(1.),vec2(.005,.016)/aa);
-  col=vec3(.688,.536,.404)*(1.+grain+.214*(variant-.5)-.269*max(gap.x,gap.y)+.015*dir);
-  vec3 oak=swatch(veneer,wood*vec2(2.2,1.08),vec2(1,0));
-  relief=oak.g-.648;bump=.00072;col*=1.+1.74*relief;
-  sheen=.12;
+  vec2 board=floor(vec2(u,t));
+  float variation=hashBoard(board),tone=hashBoard(board+vec2(17.,8.));
+  vec2 crossway=vec2(dir,1.)*.70710678,along=vec2(1.,-dir)*.70710678;
+  vec2 wood=vec2(dot(P.xy,crossway)*2.12,dot(P.xy,along)*.816)+vec2(variation,tone)*6.;
+  vec2 mirror=1.-abs(mod(wood,2.)-1.);
+  mat2 weave=mat2(crossway*2.12,along*.816);
+  vec2 grad=.452*(1.-2.*step(vec2(1.),mod(wood,2.)));
+  vec3 oak=textureGrad(veneer,vec2(.524,.024)+.452*mirror,(dFdx(P.xy)*weave)*grad,(dFdy(P.xy)*weave)*grad).rgb;
+  float growth=.035*rnd(wood*vec2(6.,1.4));
+  float cut1=abs(fract(u+.5)-.5)*.592;
+  float cut2=abs(fract(t+.5)-.5)*.119925;
+  float across=dot(px,vec2(.70710678));
+  float joint=max(lineAA(cut1,.00072,px.x),lineAA(cut2,.00068,across));
+  float bevel=max(lineAA(cut1,.00225,px.x),lineAA(cut2,.00205,across));
+  float bevelSide=cut1<cut2?sign(fract(u)-.5):sign(fract(t)-.5)*dir;
+  float pores=.032*rnd(wood*vec2(358.,12.))+.024*rnd(wood*vec2(122.,3.));
+  float fiber=clamp(oak.g-.644,-.22,.19);
+  vec3 plank=mix(vec3(.628,.468,.337),vec3(.715,.559,.419),variation);
+  plank*=1.+.092*(tone-.5)+growth+.022*dir+1.71*fiber+pores;
+  col=plank*(1.-.45*joint-.10*bevel+.084*bevelSide*(bevel-joint));
+  relief=fiber*.71+pores-.26*bevel;bump=.0008;
+  sheen=(.09+.049*tone+.014*dir)*(1.-.77*bevel);
  }else if((M>=21&&M<=27)||M>=52&&M<=54){
   bool floorboard=M>=23&&M<=27;
   if(floorboard){
@@ -264,16 +306,16 @@ void main(){
   col+=vec3(.039,.032,.025)*(refl.z+.7);sheen=.21;
  }else if(M<72&&M!=18&&M!=8&&M!=41&&M!=4){col+=.013*rnd(uv*228.)+.007*rnd(uv*5.);if(M==9||M==14)col*=vec3(1.45,1.06,.87);}
 
- if(passage&&(M==18||M==41||M==8)){
-  float paper=.008*rnd(uv*197.)+.004*rnd(uv*11.);
-  col=(M==8?vec3(.973,.921,.847):vec3(.902,.837,.756))*(1.+paper);
-  bump=.00065;relief=paper;sheen=.024;
+ if(M==18||M==41||M==8||M==4||M==68){
+   float tooth=.006*rnd(uv*197.)+.0038*rnd(uv*36.);
+   if(M!=4&&M!=68)col=mix(col,M==8?vec3(.971,.933,.87):vec3(.904,.852,.791),hallMix);
+   col*=1.+tooth;
+   relief=tooth;bump=.00058;sheen=M==4?.009:.027;
  }
- if((M==18||M==8||M==41||M==4||M==68)&&!passage){
-   float plaster=.007*rnd(uv*225.)+.004*rnd(uv*55.);
-   col*=1.+plaster;
-   if(M!=8){bump=.0007;relief=plaster;}
-   sheen+=.008;
+ if(M==76||M==77) sheen=M==76?.091:.02;
+ if(M==79){
+   vec3 slab=swatch(stone,uv*.45,vec2(1,0));
+   col=mix(col,slab,.55);relief=slab.g-.78;bump=.00045;sheen=.14;
  }
  if(M==70){
   relief=.039*rnd(uv*115.);
@@ -298,7 +340,7 @@ void main(){
  if(M==9&&P.x>8.28&&P.y>4.99&&P.y<6.87&&P.z>1.18)col=texture(toile,fract(vec2((uv.x-.04)/2.12,(3.33-P.z)/2.16))).rgb;
  if(M==18&&P.x>8.28&&P.y>4.99&&P.y<6.87){col=vec3(.895,.84,.733)*(.93+.07*cos(uv.x*143.));sheen=.16;}
  if(M>=57&&M<=60){
-   float u=uv.x/.73,h=(3.298-P.z)/.182;int row=1;
+   float u=uv.x/.73,h=(3.292-P.z)/.172;int row=1;
    if(M==57){row=0;u=atan((P.y-5.92)/1.934,(P.x-3.36)/2.608)*3.18310;h=(3.321-P.z)/.157;}
    if(M==59)row=3;
    if(M==60){row=2;u=(P.y-1.8655)/1.157;h=(3.3275-P.z)/.285;}
@@ -409,7 +451,7 @@ void main(){
  float along=lightAt(loc+vec3(0.,-.34,.11)*scl).g;
  window+=.14*(max(-n.x,0.)*(across-bounce)+max(-n.y,0.)*(along-bounce));
  float lamp=.50*glow+.18*ceiling+.59*indirect;
- if(kitchen)lamp*=mix(.48,1.,dusk);
+ lamp*=mix(1.,mix(.48,1.,dusk),smoothstep(6.75,7.44,P.x)*(1.-smoothstep(4.67,4.99,P.y)));
  if(P.x>8.3&&P.x<10.75&&P.y>7.02&&P.y<9.05)lamp+=.23+.46*exp(-abs(P.y-7.5)*1.6);
  if(P.x>8.3&&P.x<10.75&&P.y>5.02&&P.y<6.86)lamp+=.21;
  vec3 dayCol=vec3(.488,.462,.442)+window*vec3(1.24,1.28,1.36)+lamp*vec3(.53,.43,.315);
@@ -479,7 +521,7 @@ void main(){
  if(M==36){sheen=.24;col+=.063;
   if(P.z<.895&&P.z>.647)lit+=vec3(.12,.123,.137);
  }
- if(passage){
+ if(hallMix>.0001){
   // Separate warm spill from picture rail, wall sconces and skirting
   vec3 A=P-vec3(7.145,11.,1.69),D=P-vec3(6.361,14.61,1.69);
   A*=vec3(3.1,3.8,1.78);D*=vec3(3.1,3.8,1.78);
@@ -488,13 +530,37 @@ void main(){
   float beam=exp(-dot(E,E));
   float skirting=exp(-P.z*10.)*exp(-min(abs(P.x-(P.y<13.6?7.065:6.28)),abs(P.x-(P.y<14.89?8.17:7.96)))*5.);
   float down=.5+.5*cos((P.y-12.40)*3.29);
-  lit+=vec3(.96,.75,.49)*(.318*candle+.39*beam+.64*skirting+.095*down);
-  lit+=vec3(.083,.084,.085)*(1.-dusk);
-  ao=mix(ao,1.,.165);
+  lit+=hallMix*vec3(.96,.75,.49)*(.318*candle+.39*beam+.48*skirting+.095*down);
+  lit+=hallMix*vec3(.083,.084,.085)*(1.-dusk);
+  ao=mix(ao,1.,.165*hallMix);
  }
- if(P.x>=8.17&&P.y>9.14&&P.y<11.63){
+ if(foyerMix>.0001){
    vec3 down=(P-vec3(9.05,10.43,2.4))*vec3(1.38,1.37,.51);
-   lit+=vec3(.41,.364,.298)/(.82+dot(down,down))+.036;
+   lit+=foyerMix*(vec3(.41,.364,.298)/(.82+dot(down,down))+.036);
+ }
+ // Tight contact on the painted profiles. The broad diffuse term stays soft.
+ if(M==76||M==75||M==77||M==79){
+   float under=1.-smoothstep(.001,.043,P.z);
+   ao*=1.-.19*under;
+   lit*=1.+.052*n.z;
+ }
+ if((M==18||M==74||M==41)&&abs(n.z)<.2){
+   float plinth=exp(-max(.0,P.z-.171)*43.)*smoothstep(.155,.172,P.z);
+   float shadow=exp(-max(.0,3.069-P.z)*15.)*(1.-smoothstep(3.069,3.111,P.z));
+   ao*=1.-.095*plinth-.078*shadow;
+ }
+ if(M==4&&n.z<-.5){
+   // Diffuse spill on the inner ceiling, following the actual room edges.
+   float boundary=-1.;
+   if(P.x<3.70&&P.y>8.62&&P.y<12.82)boundary=roomEdge(P.xy,vec2(.141,8.62),vec2(3.7,12.82));
+   if(P.x<3.70&&P.y>12.98&&P.y<17.17)boundary=roomEdge(P.xy,vec2(.141,12.98),vec2(3.7,17.17));
+   if(P.x<4.51&&P.y>17.33)boundary=roomEdge(P.xy,vec2(.142,17.418),vec2(4.51,21.824));
+   if(P.x>8.33&&P.y>5.04&&P.y<6.85)boundary=roomEdge(P.xy,vec2(8.33,5.059),vec2(10.706,6.822));
+   float cove=exp(-abs(boundary-.226)*14.)*smoothstep(.147,.213,boundary);
+   float oval=length((P.xy-vec2(3.36,5.92))/vec2(2.608,1.934));
+   cove+=exp(-abs(oval-.938)*32.)*(1.-smoothstep(.944,1.07,oval));
+   lit+=vec3(1.,.756,.494)*cove*mix(.24,.59,dusk);
+   ao=mix(ao,1.,.16);
  }
  vec3 result=(col*lit+sheen*spec)*ao;
  if(cloth){
@@ -548,7 +614,7 @@ void main(){
    bool stoneTop=M==46||M==40||M==48;
    bool ceramic=M==36||M==16||M==15;
    if(metal||screen||glass||wood||stoneTop||ceramic||floorSurface){
-     float lod=screen?1.57:glass?1.24:metal?2.16:wood?4.7:floorSurface?(runner||kitchen?3.12:4.71):3.62;
+     float lod=screen?1.57:glass?1.24:metal?2.16:wood?4.7:floorSurface?(runner||kitchen||bath?3.12:4.36):3.62;
      lod+=clamp(-relief*2.35,-.52,.62);
      vec3 env=roomReflection(P,refl,lod);
      float fres=pow(max(0.,1.-abs(dot(n,v))),4.5);
@@ -586,7 +652,7 @@ void main(){
        }
        if(M==20)result=mix(result,env,.62);
      }else{
-       float weight=wood?.064+.15*fres:stoneTop?.114+.255*fres:floorSurface?(runner||kitchen||bath?.111+.29*fres:.033+.11*fres):.068+.147*fres;
+       float weight=wood?.064+.15*fres:stoneTop?.114+.255*fres:floorSurface?(runner||kitchen||bath?.111+.29*fres:.038+.139*fres):.068+.147*fres;
        result=mix(result,env,weight)+weight*.24*hdr;
      }
    }

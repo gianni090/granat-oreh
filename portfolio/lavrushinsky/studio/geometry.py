@@ -24,7 +24,7 @@ for i,(l,g,name,mat,lo,hi) in enumerate(parts):
  if "pillow" in name.lower() or name=="Velvet cushion":continue
  if g in (7,14,15,18,43):continue
  if mat==35 and hi[2]<.032:continue
- if g==9 and name=='Cornice':continue
+ if g==9 and name in ('Cornice','Skirting'):continue
  if g==2 and name=='Column':continue
  if g==10:
   if name not in ('Plinth','Tower','Panel','Carcass','Worktop','Stone splash','Tap','Sink base','Sink','Coffee tray','LED','Flush opening profile'):continue
@@ -129,11 +129,9 @@ for a,b,c,d in [(-.38,-.35,11.38,7.88),(-.38,7.88,10.27,11.76),(-.38,11.76,8.27,
  bounds(41,a,b,c,d,-.18,-.017)
  bounds(35,a,b,c,d,-.017,0)
 # floor and wall decorations in entry
-box(3,8.19,10.405,.001,.012,2.52,.002)
+box(3,8.19,10.42,.001,.009,2.44,.002)
 first=len(pieces)
 # Entry: flush full-height mirror and fluted cheeks, everything beyond the swing
-box(8,9.15,11.603,.078,1.97,.063,.151)
-box(8,9.15,11.60,.159,1.97,.078,.016,.004)
 box(3,9.15,11.591,1.616,1.095,.055,2.89,.008);box(43,9.15,11.56,1.616,1.07,.02,2.865,.004)
 for s in (-1,1):
  box(8,9.15+s*.769,11.596,1.622,.417,.045,2.91)
@@ -146,7 +144,8 @@ for a,*_ in pieces[first:]:
 box(3,8.102,13.32,1.61,.083,1.67,.88,.012)
 box(19,8.055,13.32,1.61,.015,1.62,.83)
 box(3,8.05,13.32,2.175,.18,.052,.044);cyl(3,7.956,13.32,2.17,.023,.82,1);box(32,7.95,13.32,2.145,.021,.78,.01)
-for x,y in [(9,10.45),(7.53,10.4),(7.58,12.41),(7.47,14.2),(7.1,16.03),(9.32,8.37),(9.5,5.9),(6.9,7.2),(1.2,6.46),(5.43,6.46),(10.02,1.37),(10.02,3.64)]:
+spots=[(9,10.45),(7.53,10.4),(7.58,12.41),(7.47,14.2),(7.1,16.03),(9.32,8.37),(9.5,5.9),(6.9,7.2),(1.2,6.46),(5.43,6.46),(10.02,1.37),(10.02,3.64)]
+for x,y in spots:
  cyl(2,x,y,3.33,.069,.037);cyl(32,x,y,3.308,.054,.01)
 # coat closet
 box(53,9.53,7.05,1.562,2.36,.055,3.12)
@@ -300,6 +299,7 @@ exec(open('bedrooms.py').read())
 # Combine indexed surfaces
 exec(open("atelier.py").read())
 exec(open('doors14.py').read())
+exec(open('architecture.py').read())
 # Opaque full-height spans only. No holes are inferred from the voxel field.
 walls=[]
 for _,group,name,material,lo,hi in parts:
@@ -364,7 +364,7 @@ raster(V.ctypes.data,I.ctypes.data,len(I),height.ctypes.data)
 shadow=sum(nd.gaussian_filter((height<z*255).astype('f'),sigma)*weight
            for z,sigma,weight in [(.127,1.35,.34),(.31,5.,.28),(.695,12.,.22)])
 from PIL import Image
-Image.fromarray(np.uint8(shadow*255)).save('../assets/contact14.jpg',quality=95)
+Image.fromarray(np.uint8(shadow*255)).save('../assets/contact15.jpg',quality=95)
 V.tofile('v.bin');I.tofile('i.bin');vox.tofile('vox.bin');ink.tofile('ink.bin')
 # improve gzip locality
 diff=np.diff(I.astype('i4'),prepend=0).astype('<i4')
